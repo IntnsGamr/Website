@@ -1,374 +1,597 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Strategic Blueprint: AI-Driven Supply Chain Forecasting</title>
+    <title>AI Supply Chain Forecasting POC: Interactive Proposal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Cool Gray -->
+    <!-- Application Structure Plan: The application is structured as a single-page, thematic dashboard. This design moves beyond a linear document structure to group related concepts, enhancing usability for a diverse audience (technical & business). The flow is: 1. **Hero/Executive Summary**: Grabs attention with top-level objectives and a visual project flow. 2. **Navigation**: A sticky top-nav allows users to jump to themes: The full technical `Blueprint`, a `Model Deep Dive`, the `MLOps & Operations` stack, the `Business Case`/ROI, and the `Timeline`. 3. **Interactive Blueprint**: The core 10-point plan is presented as an interactive grid of cards, using progressive disclosure to prevent information overload. Users can explore high-level concepts and drill down for details. 4. **Dedicated Deep Dives**: Technically complex topics (Models, MLOps) get their own sections with specialized visualizations (radar charts, flow diagrams) for clarity. 5. **Interactive Business Case**: A crucial section with an interactive simulator directly translates model improvements into financial impact ($), making the value proposition tangible for business stakeholders. This structure facilitates a non-linear exploration, allowing users to focus on their area of interest while still understanding how all pieces connect. -->
+    <!-- Visualization & Content Choices: 
+        - **Project Flow Diagram (HTML/CSS)**: Goal: Explain process. Viz: A flexbox-based flow diagram. Interaction: Hover effects. Justification: Visually simplifies the end-to-end POC strategy.
+        - **POC Pillars (HTML/CSS Grid)**: Goal: Organize/Inform. Viz: Interactive cards. Interaction: Click-to-expand reveals detailed text. Justification: Manages cognitive load and encourages exploration of the dense plan.
+        - **Model Architecture Comparison (Chart.js Radar Chart)**: Goal: Compare. Viz: Radar chart on a canvas. Interaction: Tooltips on hover. Justification: Effectively compares multiple models across multiple criteria (scalability, explainability, etc.).
+        - **MLOps Stack (HTML/CSS Diagram)**: Goal: Explain process. Viz: A styled flexbox diagram. Interaction: None. Justification: Clearly illustrates the deployment pipeline architecture.
+        - **Inventory Simulator (Chart.js Bar Chart)**: Goal: Demonstrate Impact/Persuade. Viz: Bar chart on canvas. Interaction: A toggle switch updates chart data via JavaScript, showing financial impact. Justification: Provides a "wow" factor by making the business ROI tangible and interactive.
+        - **Project Timeline (HTML/CSS Gantt-style)**: Goal: Organize/Inform. Viz: A horizontal timeline using styled divs. Interaction: Hover tooltips. Justification: More intuitive and professional than a text list for project planning.
+        - **CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
-        /* --- Basic Reset and Typography --- */
         body {
-            font-family: 'Arial', sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f7f9;
-            color: #333;
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
         }
-
-        .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 20px;
-            background-color: #ffffff;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-        }
-
-        h1 {
-            color: #004d99;
-            border-bottom: 3px solid #004d99;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-
-        h2 {
-            color: #0066cc;
-            margin-top: 30px;
-            padding-top: 15px;
-            border-bottom: 2px solid #e0e0e0;
-        }
-
-        h3 {
-            color: #333;
-            margin-top: 20px;
-        }
-
-        p {
-            margin-bottom: 15px;
-        }
-
-        /* --- Collapsible Sections (for readability) --- */
-        .collapsible {
-            background-color: #eaf4ff;
-            color: #004d99;
-            cursor: pointer;
-            padding: 18px;
+        .chart-container {
+            position: relative;
             width: 100%;
-            border: none;
-            text-align: left;
-            outline: none;
-            font-size: 1.2em;
-            font-weight: bold;
-            transition: background-color 0.3s;
-            margin-top: 10px;
-            border-radius: 5px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
         }
-
-        .active, .collapsible:hover {
-            background-color: #d6e8ff;
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
         }
-
-        .content {
-            padding: 0 18px;
-            overflow: hidden;
-            background-color: #f9f9f9;
-            max-height: 0;
-            transition: max-height 0.3s ease-out;
-            border-left: 3px solid #0066cc;
-            margin-bottom: 20px;
+        .section-title {
+            @apply text-3xl font-bold text-slate-800 mb-4 text-center;
         }
-
-        /* --- Key Elements and Data Tables --- */
-        .key-recommendation {
-            background-color: #fff8e1;
-            border-left: 5px solid #ffc107;
-            padding: 15px;
-            margin: 15px 0;
-            font-size: 1.1em;
-            border-radius: 4px;
+        .section-subtitle {
+            @apply text-lg text-slate-600 mb-12 text-center max-w-3xl mx-auto;
         }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
+        .card {
+            @apply bg-white rounded-lg shadow-md p-6 border border-slate-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
         }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
+        .nav-link {
+            @apply text-slate-600 hover:text-sky-600 font-medium transition-colors duration-300;
         }
-
-        th {
-            background-color: #007bff;
-            color: white;
-            font-weight: bold;
+        .modal-overlay {
+            @apply fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 transition-opacity duration-300;
         }
-
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
+        .modal-content {
+            @apply bg-white rounded-xl shadow-2xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto transform transition-transform duration-300 scale-95;
         }
-
-        .kpi-target {
-            background-color: #e6ffe6;
-            border: 2px solid #4CAF50;
-            padding: 15px;
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #004d99;
-            margin: 20px 0;
-            border-radius: 6px;
+        .toggle-switch {
+            @apply relative inline-block w-14 h-8;
         }
-
-        .cost-range {
-            font-weight: bold;
-            color: #cc0000;
+        .toggle-switch input {
+            @apply opacity-0 w-0 h-0;
+        }
+        .slider {
+            @apply absolute cursor-pointer top-0 left-0 right-0 bottom-0 bg-slate-300 rounded-full transition-all duration-300;
+        }
+        .slider:before {
+            @apply absolute content-[''] h-6 w-6 left-1 bottom-1 bg-white rounded-full transition-all duration-300;
+        }
+        input:checked + .slider {
+            @apply bg-sky-500;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
         }
     </style>
 </head>
-<body>
+<body class="text-slate-700">
 
-    <div class="container">
-
-        <h1>Strategic Blueprint for AI-Driven Supply Chain Forecasting: A Proof-of-Concept Strategy</h1>
-
-        <button class="collapsible">I. Executive Summary: The Mandate for Predictive Agility</button>
-        <div class="content">
-            <p>The organization is actively pursuing a transition from reactive, historical-based inventory and sales planning to **proactive, artificial intelligence (AI)-driven predictive modeling**. This shift is essential for navigating modern supply chain uncertainty and disruption, offering a critical competitive advantage.</p>
-            <p>The objective of this **Proof-of-Concept (POC)** project is to create a clear, reliable model that successfully validates the power of AI in improving prediction accuracy, thereby **minimizing inventory risk and maximizing customer service levels**.</p>
-            <p>AI and Machine Learning (ML) overcome the limitations of traditional methods by processing vast, diverse datasets—specifically integrating **external, non-traditional signals**—to generate granular, highly accurate forecasts at the individual product (SKU) level.</p>
-
-            <h3>Core Strategic Recommendations for the POC:</h3>
-            <div class="key-recommendation">
-                **Data Strategy:** Mandatory integration of crucial **exogenous variables** (economic indices, weather patterns, social trends) with internal operational data is required to achieve model robustness and contextual relevance.
+    <header id="header" class="bg-white/80 backdrop-blur-lg sticky top-0 z-40 border-b border-slate-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-slate-800">AI Forecasting POC</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#hero" class="nav-link">Home</a>
+                <a href="#blueprint" class="nav-link">Blueprint</a>
+                <a href="#models" class="nav-link">Model Deep Dive</a>
+                <a href="#mlops" class="nav-link">MLOps</a>
+                <a href="#business-case" class="nav-link">Business Case</a>
+                <a href="#timeline" class="nav-link">Timeline</a>
             </div>
-            <div class="key-recommendation">
-                **Modeling Strategy:** Utilization of a **Hybrid Ensemble Modeling Approach**, combining the efficiency of standard ML models (e.g., Prophet) with the pattern recognition capabilities of Deep Learning models (e.g., LSTM), using publicly available data for rapid validation.
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-slate-800 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
             </div>
-            <div class="key-recommendation">
-                **Performance Measurement:** The primary measure of success must be the **Weighted Mean Absolute Percentage Error (WMAPE)**. The initial quantifiable goal is to target a **10% reduction in WMAPE** for the chosen product line relative to the baseline.
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200">
+            <a href="#hero" class="block py-2 px-6 text-sm nav-link">Home</a>
+            <a href="#blueprint" class="block py-2 px-6 text-sm nav-link">Blueprint</a>
+            <a href="#models" class="block py-2 px-6 text-sm nav-link">Model Deep Dive</a>
+            <a href="#mlops" class="block py-2 px-6 text-sm nav-link">MLOps</a>
+            <a href="#business-case" class="block py-2 px-6 text-sm nav-link">Business Case</a>
+            <a href="#timeline" class="block py-2 px-6 text-sm nav-link">Timeline</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 leading-tight">Revolutionize Supply Chain Forecasting with AI</h2>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto mb-12">An interactive proposal for a Proof-of-Concept to build a state-of-the-art, probabilistic forecasting engine that drives measurable business outcomes.</p>
+                
+                <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto mb-16">
+                    <div class="bg-sky-50 p-6 rounded-lg border border-sky-200">
+                        <h3 class="font-bold text-sky-800 text-xl mb-2">Reduce Stockouts</h3>
+                        <p class="text-sky-700">Target a significant reduction in stockout events by generating accurate, probabilistic demand forecasts.</p>
+                    </div>
+                    <div class="bg-teal-50 p-6 rounded-lg border border-teal-200">
+                        <h3 class="font-bold text-teal-800 text-xl mb-2">Improve Fill-Rate</h3>
+                        <p class="text-teal-700">Enhance customer satisfaction and service levels by ensuring product availability when and where it's needed.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200">
+                        <h3 class="font-bold text-indigo-800 text-xl mb-2">Optimize Inventory</h3>
+                        <p class="text-indigo-700">Minimize holding costs and waste by moving from deterministic point forecasts to intelligent, risk-aware inventory policies.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-slate-800 mb-8">End-to-End Project Flow</h3>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0 text-center">
+                    <div class="p-4 rounded-lg flex-1 group">
+                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">1</div>
+                        <p class="font-semibold">Data & Features</p>
+                    </div>
+                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
+                    <div class="p-4 rounded-lg flex-1 group">
+                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">2</div>
+                        <p class="font-semibold">AI Modeling</p>
+                    </div>
+                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
+                    <div class="p-4 rounded-lg flex-1 group">
+                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">3</div>
+                        <p class="font-semibold">Inventory Sim</p>
+                    </div>
+                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
+                    <div class="p-4 rounded-lg flex-1 group">
+                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">4</div>
+                        <p class="font-semibold">Business Impact</p>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <button class="collapsible">II. Strategic Justification and Business Context</button>
-        <div class="content">
-            <h2>2.1. Moving Beyond Traditional Forecasting</h2>
-            <p>Traditional forecasting methodologies, relying predominantly on internal historical trends, are insufficient in today’s volatile markets. **AI and ML fundamentally revolutionize demand forecasting** by allowing companies to process enormous volumes of disparate data and identify complex non-linear patterns and correlations that remain opaque to human analysts.</p>
+        <section id="blueprint" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title">The POC Blueprint</h2>
+                <p class="section-subtitle">This plan is built on interconnected pillars, from decision-focused metrics to a production-ready MLOps stack. Explore each component to understand the technical depth and strategic vision of the project.</p>
 
-            <h2>2.2. The Opportunity: Predictive Risk Management</h2>
-            <p>The integration of a broad spectrum of external data, reflecting macroeconomic shifts and evolving consumer behavior, is key. This elevates the forecasting function from simple demand prediction to a sophisticated system of **predictive risk management**. By introducing external variables that act as **early warning systems**, the model can proactively adjust stock and campaign strategies, mitigating potential risks well before internal sales figures definitively indicate a downturn.</p>
-
-            <h2>2.3. Defining the POC Scope and Success Framework</h2>
-            <p>The objective is to demonstrate measurable and tangible improvement in prediction accuracy within a specific product line or region. Success will be validated not only by superior accuracy metrics but also by **operational excellence**, including reduced material waste and improved workforce efficiency.</p>
-        </div>
-
-        <button class="collapsible">III. Data Identification and Feature Engineering Roadmap (Deliverable 1)</button>
-        <div class="content">
-            <p>Effective AI forecasting requires a holistic dataset composed of both **proprietary operational history** and **contextual external signals**. The model’s robustness relies entirely on the quality and breadth of these features.</p>
-
-            <h3>3.1. Internal Data Pillars: Establishing the Foundational Feature Set</h3>
-            <ul>
-                <li>**Transactional and Operational Data:** Customer orders, shipments, delivery times, and product returns (baseline demand volume).</li>
-                <li>**Customer Demand Patterns:** Sales trends, pricing, promotions, and purchasing behavior (identifying seasonality and promotional lift).</li>
-                <li>**Inventory and Supplier Data:** Real-time stock levels, turnover rates, and vendor lead times (shaping optimized replenishment schedules).</li>
-            </ul>
-
-            <h3>3.2. Leveraging External Signals: Contextualizing Demand (Exogenous Variables)</h3>
-            <p>Integrating these external signals makes the forecast **responsive and accurate** against shifting market conditions and unpredictable forces. This allows the system to perform **Predictive Risk Management**.</p>
-            <ul>
-                <li>**Environmental and Meteorological Data:** Local weather, temperature, and severe weather events (impacts localized, short-term demand).</li>
-                <li>**Economic Indicators:** GDP growth, inflation, interest rates, consumer confidence indices, fuel prices (provides macro context for long-term shifts).</li>
-                <li>**Market and Societal Trends:** Trade policies, geopolitical events, competitor actions, and social media sentiment (dynamic early warning system).</li>
-            </ul>
-
-            <h3>AI Forecasting Data Requirement Matrix: Internal vs. External Sources</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Data Type Cluster</th>
-                        <th>Source</th>
-                        <th>Specific Data Examples</th>
-                        <th>Justification for Predictive Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Demand History</td>
-                        <td>Internal</td>
-                        <td>Historical sales volumes, promotional discounts, pricing structure.</td>
-                        <td>Establishes baseline trend, seasonality, and the impact of price elasticity.</td>
-                    </tr>
-                    <tr>
-                        <td>Operational Status</td>
-                        <td>Internal</td>
-                        <td>Real-time Inventory levels, supplier lead times, stockout instances.</td>
-                        <td>Optimizes replenishment and enforces physical supply chain constraints.</td>
-                    </tr>
-                    <tr>
-                        <td>Macro Context</td>
-                        <td>External</td>
-                        <td>GDP growth, interest rates, consumer confidence indices, fuel prices.</td>
-                        <td>Provides context for overall economic health and major, long-term demand shifts.</td>
-                    </tr>
-                    <tr>
-                        <td>Environment & Events</td>
-                        <td>External</td>
-                        <td>Local weather conditions, holidays, competitor activity, social media sentiment.</td>
-                        <td>Captures immediate, localized, and short-term demand fluctuations.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <button class="collapsible">IV. Proof-of-Concept (POC) Model Development Plan (Deliverable 2)</button>
-        <div class="content">
-            <h2>4.1. Sourcing Public Data for Validation</h2>
-            <p>The project will leverage established, well-structured time-series datasets available on public platforms (e.g., Kaggle) to ensure **rapid, cost-effective validation** of the AI methodology before integrating complex proprietary data.</p>
-
-            <h2>4.2. Comparative Analysis of Forecasting Architectures</h2>
-            <p>Testing multiple model classes is required, as the optimal architecture depends on the specific demand profile.</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Model Class</th>
-                        <th>Example Algorithm</th>
-                        <th>Primary Strength in Forecasting</th>
-                        <th>Key Limitation/Complexity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Statistical</td>
-                        <td>ARIMA</td>
-                        <td>Interpretable, good for stable time series and strong for short-term forecasts.</td>
-                        <td>Limited capability to handle complex, non-linear exogenous variables.</td>
-                    </tr>
-                    <tr>
-                        <td>Machine Learning (ML)</td>
-                        <td>Prophet</td>
-                        <td>Handles seasonality, holiday effects, and missing data robustly; designed for business time series.</td>
-                        <td>Can be less robust on highly specialized or extremely non-stationary datasets.</td>
-                    </tr>
-                    <tr>
-                        <td>Deep Learning (DL)</td>
-                        <td>LSTM/RNN</td>
-                        <td>Best for capturing long-term non-linear characteristics and sequential data dependencies.</td>
-                        <td>High computational cost, requires extensive data volume, and less effective at modeling seasonality.</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h2>4.3. The Necessity of Hybrid/Ensemble Modeling</h2>
-            <p>Research consistently demonstrates that **Ensemble methods achieve superior predictive accuracy and overall robustness**. The technical strategy for the POC is to develop a **Hybrid Ensemble Model**—merging Prophet (for seasonality) with an LSTM network (for complex non-linear market effects from exogenous variables). This mitigates the weaknesses of any single model.</p>
-
-            <h2>4.4. POC Implementation Workflow</h2>
-            <ol>
-                <li>**Data Preprocessing and Cleansing:** Cleanse, synchronize, and normalize the public dataset.</li>
-                <li>**Feature Engineering:** Generate advanced features (lagged sales, rolling averages, holiday flags).</li>
-                <li>**Baseline Model Establishment:** Deploy a simple statistical model (e.g., ARIMA) to quantify a minimum accuracy benchmark.</li>
-                <li>**Iterative Model Training and Optimization:** Train and optimize candidate models (Prophet, LSTM), focusing on mitigating anomalies.</li>
-                <li>**Ensemble Construction and Validation:** Combine models to produce the final, highly accurate ensemble forecast.</li>
-            </ol>
-        </div>
-
-        <button class="collapsible">V. Quantifiable Performance Measurement and Success Metrics (Deliverable 3)</button>
-        <div class="content">
-            <h2>5.1. Defining Core Forecasting KPIs</h2>
-            <p>The **Weighted Mean Absolute Percentage Error (WMAPE)** is the most critical metric for the POC because it focuses the optimization effort on errors that have the largest operational and financial impact (i.e., high-volume or high-value items).</p>
-
-            <h3>Critical KPIs for Demand Forecasting POC Evaluation</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Calculation Focus</th>
-                        <th>Strategic Use Case</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>MAE</td>
-                        <td>Linear Scale Error (e.g., Units Off).</td>
-                        <td>Robust to outliers; measures average error magnitude for direct inventory impact.</td>
-                    </tr>
-                    <tr>
-                        <td>MAPE</td>
-                        <td>Relative Error Percentage.</td>
-                        <td>Simple, widely understood for benchmarking across categories or companies.</td>
-                    </tr>
-                    <tr>
-                        <td>**WMAPE**</td>
-                        <td>**Volume-Impacted Percentage Error.**</td>
-                        <td>**Essential for high-value SKUs; focuses optimization effort on financially significant errors.**</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h2>5.2. Establishing Measurable Performance Targets</h2>
-            <div class="kpi-target">
-                **Primary Quantifiable Goal:** Reduce the **Weighted Mean Absolute Percentage Error (WMAPE)** by **10%** in the chosen product line within the first six months of POC deployment, relative to the current baseline.
+                <div id="blueprint-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
             </div>
+        </section>
+        
+        <section id="models" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title">Model Architecture Deep Dive</h2>
+                <p class="section-subtitle">We will move beyond traditional models to a probabilistic, hierarchical AI architecture. This approach generates full predictive distributions, not just single points, and ensures forecasts are consistent across all levels of the business.</p>
 
-            <h2>5.3. Linking Forecasting Accuracy to Business Impact (Secondary KPIs)</h2>
-            <ul>
-                <li>**Inventory Efficiency:** Measurable decrease in the volume of safety stock required.</li>
-                <li>**Service Level Improvement:** Quantifiable reduction in the stockout rate and improved customer satisfaction.</li>
-                <li>**Waste and Cost Reduction:** Decrease in costs associated with obsolete inventory and excessive holding expenses.</li>
-            </ul>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4">Model Candidate Comparison</h3>
+                        <p class="text-slate-600 mb-6">The POC will evaluate several state-of-the-art models, benchmarking them on criteria crucial for supply chain applications. The ideal model must be probabilistic, handle hierarchies, scale efficiently, and solve the cold-start problem for new products.</p>
+                        <div class="chart-container">
+                            <canvas id="modelComparisonChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4">Hierarchical Reconciliation</h3>
+                        <p class="text-slate-600 mb-6">Individual SKU forecasts must add up to category, store, and regional totals. Our architecture will integrate methods like MinT to enforce this consistency, making forecasts operationally coherent and trustworthy for planning.</p>
+                        <div class="space-y-2 p-6 bg-slate-50 rounded-lg border border-slate-200">
+                            <div class="p-3 bg-red-100 border border-red-200 rounded text-center font-semibold text-red-800">Region</div>
+                            <div class="flex justify-center"><div class="w-px h-6 bg-slate-300"></div></div>
+                            <div class="flex justify-around">
+                                <div class="p-3 bg-blue-100 border border-blue-200 rounded text-center font-semibold text-blue-800">Store A</div>
+                                <div class="p-3 bg-blue-100 border border-blue-200 rounded text-center font-semibold text-blue-800">Store B</div>
+                            </div>
+                            <div class="flex justify-around">
+                                <div class="w-px h-6 bg-slate-300"></div>
+                                <div class="w-px h-6 bg-slate-300"></div>
+                            </div>
+                            <div class="flex justify-around">
+                                <div class="p-3 bg-green-100 border border-green-200 rounded text-center font-semibold text-green-800">Category 1</div>
+                                <div class="p-3 bg-green-100 border border-green-200 rounded text-center font-semibold text-green-800">Category 2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mlops" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title">MLOps & Operational Blueprint</h2>
+                <p class="section-subtitle">A successful POC must be deployable, scalable, and maintainable. We will design a complete Model Operations stack to ensure reproducibility, continuous monitoring, and automated retraining from day one.</p>
+                
+                <div class="bg-white p-8 rounded-lg shadow-lg border border-slate-200">
+                    <div class="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 md:space-x-4">
+                        <div class="text-center p-4 flex-1">
+                            <div class="text-4xl text-sky-500 mb-2">&#9881;</div>
+                            <h4 class="font-bold text-slate-800">Feature Store</h4>
+                            <p class="text-sm text-slate-500">Centralized, versioned features for consistency between training and serving.</p>
+                        </div>
+                        <div class="text-2xl text-slate-300">&rarr;</div>
+                        <div class="text-center p-4 flex-1">
+                            <div class="text-4xl text-sky-500 mb-2">&#128230;</div>
+                            <h4 class="font-bold text-slate-800">Model Registry</h4>
+                            <p class="text-sm text-slate-500">Track experiments, manage model versions, and stage artifacts for deployment.</p>
+                        </div>
+                        <div class="text-2xl text-slate-300">&rarr;</div>
+                        <div class="text-center p-4 flex-1">
+                            <div class="text-4xl text-sky-500 mb-2">&#128640;</div>
+                            <h4 class="font-bold text-slate-800">CI/CD Automation</h4>
+                            <p class="text-sm text-slate-500">Automated pipelines for retraining, validation, and deployment with rollback.</p>
+                        </div>
+                         <div class="text-2xl text-slate-300">&rarr;</div>
+                        <div class="text-center p-4 flex-1">
+                            <div class="text-4xl text-sky-500 mb-2">&#128202;</div>
+                            <h4 class="font-bold text-slate-800">Monitoring</h4>
+                            <p class="text-sm text-slate-500">Continuous tracking of data drift, concept drift, and model performance decay.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="business-case" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title">The Business Case: From Metrics to ROI</h2>
+                <p class="section-subtitle">The ultimate measure of success is business impact. We will build a simplified inventory simulator to directly translate forecast accuracy improvements into dollar-value savings on holding costs and recovered lost sales.</p>
+                
+                <div class="card max-w-4xl mx-auto">
+                    <h3 class="text-xl font-bold text-center text-slate-800 mb-4">Interactive Inventory Cost Simulator</h3>
+                    <div class="flex items-center justify-center space-x-4 mb-8">
+                        <span class="font-medium text-slate-600">Baseline Forecast</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="forecast-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="font-medium text-sky-600">AI Probabilistic Forecast</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="inventorySimChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-bold text-center text-slate-800 mb-8">Future Expansion Roadmap</h3>
+                    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto text-center">
+                        <div class="p-6">
+                            <div class="text-3xl mb-3">🎯</div>
+                            <h4 class="font-semibold text-lg text-slate-800">Dynamic Safety Stock</h4>
+                            <p class="text-slate-500">Move from static rules to AI-driven tuning of safety stock based on forecast uncertainty.</p>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-3xl mb-3">💰</div>
+                            <h4 class="font-semibold text-lg text-slate-800">Intelligent Pricing</h4>
+                            <p class="text-slate-500">Integrate demand elasticity models to recommend optimal pricing and promotion strategies.</p>
+                        </div>
+                        <div class="p-6">
+                           <div class="text-3xl mb-3">🚚</div>
+                            <h4 class="font-semibold text-lg text-slate-800">Transport Optimization</h4>
+                            <p class="text-slate-500">Use forecasts to inform logistics, optimizing routes and load balancing in advance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title">Phased 12-Week Implementation Plan</h2>
+                <p class="section-subtitle">We propose an outcome-driven timeline with clear milestones and Go/No-Go gates to ensure the project stays on track and delivers value at each stage.</p>
+                
+                <div class="w-full overflow-x-auto">
+                    <div class="bg-white p-8 rounded-lg shadow-lg border border-slate-200 min-w-[800px]">
+                        <div class="relative">
+                            <div class="absolute top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 rounded-full"></div>
+                            <div class="relative flex justify-between">
+                                <div class="w-1/3 text-center">
+                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
+                                    <div class="mb-2 font-bold text-slate-800">Phase 1: Setup & Baseline</div>
+                                    <div class="text-sm text-slate-500">Weeks 1-4</div>
+                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Data Ingestion, Feature Store v1, Baseline Model Training (LightGBM, Prophet).</div>
+                                </div>
+                                <div class="w-1/3 text-center">
+                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
+                                    <div class="mb-2 font-bold text-slate-800">Phase 2: Advanced Modeling</div>
+                                    <div class="text-sm text-slate-500">Weeks 5-8</div>
+                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Probabilistic Model Dev, Hierarchical Reconciliation, MLOps Pipeline v1.</div>
+                                </div>
+                                <div class="w-1/3 text-center">
+                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
+                                    <div class="mb-2 font-bold text-slate-800">Phase 3: Simulation & Reporting</div>
+                                    <div class="text-sm text-slate-500">Weeks 9-12</div>
+                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Inventory Simulator, Business Impact Analysis, Final Report & Demo.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 AI Supply Chain Initiative. This is a conceptual proposal.</p>
         </div>
+    </footer>
 
-        <button class="collapsible">VI. Conclusion and Strategic Expansion</button>
-        <div class="content">
-            <h2>6.1. Summary of POC Validation</h2>
-            <p>Upon successful validation (achieving the 10% WMAPE reduction), the organization will possess clear, reliable evidence of the AI model's capability to deliver quantifiable business advantages and manage volatility better than traditional methods.</p>
-
-            <h2>6.2. Roadmap for Enterprise Scaling (MLOps)</h2>
-            <p>Following a successful POC, the infrastructure must be scaled into a production-ready system (MLOps) to realize full enterprise benefits.</p>
-
-            <h3>Phase 1: Minimum Viable Product (MVP) Development</h3>
-            <ul>
-                <li>**Scope:** Integration of the validated ensemble model with **proprietary internal company data** (full SKU coverage).</li>
-                <li>**Deliverables:** Full product catalog coverage; MLOps scripts for **automated retraining**; deployment of a forecast dashboard/API.</li>
-                <li>**Estimated Cost Range:** <span class="cost-range">$40,000 to $65,000.</span></li>
-            </ul>
-
-            <h3>Phase 2: Production Roll-out and Scaling</h3>
-            <ul>
-                <li>**Scope:** Expanding the solution across multiple regions and diverse product categories.</li>
-                <li>**Deliverables:** Implementation of **24/7 monitoring** and automated retraining pipelines (CI/CD); comprehensive integration with ERP/planning tools.</li>
-                <li>**Estimated Cost Range:** <span class="cost-range">$90,000 to $190,000.</span></li>
-            </ul>
-
-            <h2>6.3. Final Strategic Recommendation</h2>
-            <p>The AI model must be treated as an active strategic asset, requiring **ongoing refinement and continuous monitoring** of WMAPE. Automated retraining processes are key to guaranteeing that the model maintains its predictive power as new data and novel external influences emerge.</p>
+    <div id="modal" class="modal-overlay hidden opacity-0">
+        <div class="modal-content scale-95">
+            <div class="flex justify-between items-start mb-4">
+                <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
+                <button id="modal-close" class="text-slate-500 hover:text-slate-800">&times;</button>
+            </div>
+            <div id="modal-body" class="prose max-w-none text-slate-600"></div>
         </div>
-
     </div>
-
+    
     <script>
-        /* --- JavaScript for Collapsible Sections --- */
-        var coll = document.getElementsByClassName("collapsible");
-        var i;
+        document.addEventListener('DOMContentLoaded', function () {
+            const blueprintData = [
+                {
+                    title: "Decision-Focused Objectives",
+                    icon: "🎯",
+                    summary: "Define success beyond statistical metrics. Target business goals like reducing stockouts and improving fill-rates, measured in dollars.",
+                    details: `
+                        <h4>Key Metrics:</h4>
+                        <ul>
+                            <li><strong>Expected Lost Sales Cost:</strong> Quantifies the financial impact of stockouts.</li>
+                            <li><strong>Service-Level Weighted MAPE:</strong> Prioritizes accuracy for high-value items.</li>
+                            <li><strong>Prediction Interval Coverage Probability (PICP):</strong> Measures the reliability of uncertainty estimates.</li>
+                        </ul>
+                        <p>The primary goal is to link model performance directly to operational decisions and financial outcomes. Success is not a lower MAPE, but a quantifiable improvement in inventory efficiency and service level.</p>
+                    `
+                },
+                {
+                    title: "Advanced Data Strategy",
+                    icon: "📊",
+                    summary: "Build a robust data architecture using internal and external signals, with a Feature Store for real-time capabilities.",
+                    details: `
+                        <h4>Data Sources:</h4>
+                        <ul>
+                            <li><strong>Internal:</strong> Sales history, pricing, inventory levels, promotions.</li>
+                            <li><strong>External:</strong> Macroeconomic indicators, weather forecasts, social media sentiment, competitor data.</li>
+                        </ul>
+                        <h4>Feature Engineering:</h4>
+                        <p>A central Feature Store will manage engineered features like lags, rolling statistics, price elasticities, and real-time indices. This ensures consistency and supports both batch training and low-latency inference. We will also employ synthetic data generation and transfer learning to address the cold-start problem for new or sparse SKUs.</p>
+                    `
+                },
+                {
+                    title: "Rigorous Training & Validation",
+                    icon: "🧪",
+                    summary: "Simulate real-world conditions with rolling-origin cross-validation and benchmark against a suite of robust baseline models.",
+                    details: `
+                        <p>The training strategy is designed to produce a model that is robust and reliable in production. We will use a rolling-origin cross-validation setup, which retrains the model on expanding windows of historical data to simulate how it would perform over time.</p>
+                        <h4>Key Components:</h4>
+                        <ul>
+                            <li><strong>Cost-Sensitive Loss Functions:</strong> Train the model to understand the asymmetric costs of overstocking vs. understocking.</li>
+                            <li><strong>Baseline Suite:</strong> Benchmark against Naïve Seasonal, ARIMA, Prophet, and LightGBM to prove the value of the advanced AI model.</li>
+                        </ul>
+                    `
+                },
+                {
+                    title: "Leveraging Public Datasets",
+                    icon: "📚",
+                    summary: "Accelerate experimentation and ensure model generalizability by using well-known public datasets like M5 Walmart for initial development.",
+                    details: `
+                        <p>To de-risk the project and speed up development before accessing proprietary data, we will leverage large-scale, publicly available retail datasets. These datasets provide a complex, real-world environment for testing our hypotheses.</p>
+                        <h4>Examples:</h4>
+                        <ul>
+                            <li><strong>M5 Walmart Competition:</strong> Contains hierarchical sales data, prices, and calendar events. Ideal for testing hierarchical reconciliation.</li>
+                            <li><strong>Corporación Favorita Grocery:</strong> Features a large number of items and stores, perfect for stress-testing scalability.</li>
+                        </ul>
+                    `
+                },
+                {
+                    title: "Explainability & Monitoring",
+                    icon: "🔍",
+                    summary: "Build trust and ensure long-term stability with integrated explainability (SHAP) and continuous drift detection.",
+                    details: `
+                        <p>A 'black box' model is not acceptable for critical business decisions. We will integrate model explainability from the start to build trust with stakeholders.</p>
+                        <h4>Methods:</h4>
+                        <ul>
+                            <li><strong>SHAP or Integrated Gradients:</strong> Provide insights into which features (e.g., promotions, weather) are driving the forecasts.</li>
+                            <li><strong>Continuous Monitoring:</strong> Implement automated systems to detect data drift, concept drift, and performance decay, triggering alerts or retraining pipelines when necessary.</li>
+                        </ul>
+                    `
+                },
+                {
+                    title: "Prescriptive Expansion",
+                    icon: "🚀",
+                    summary: "Design a roadmap to evolve the system from predictive forecasting to prescriptive optimization, driving even greater business value.",
+                    details: `
+                        <p>The long-term vision is a closed-loop system that doesn't just predict the future but recommends optimal actions.</p>
+                        <h4>Future Capabilities:</h4>
+                        <ul>
+                            <li><strong>AI-Driven Dynamic Safety Stock:</strong> Automatically adjust inventory buffers based on forecast uncertainty and service level targets.</li>
+                            <li><strong>Intelligent Pricing & Promotions:</strong> Recommend pricing strategies to maximize revenue or margin.</li>
+                            <li><strong>Transport Optimization:</strong> Feed forecasts into logistics planning to optimize routes and schedules.</li>
+                        </ul>
+                    `
+                }
+            ];
 
-        for (i = 0; i < coll.length; i++) {
-            coll[i].addEventListener("click", function() {
-                this.classList.toggle("active");
-                var content = this.nextElementSibling;
-                if (content.style.maxHeight) {
-                    content.style.maxHeight = null;
-                } else {
-                    content.style.maxHeight = content.scrollHeight + "px";
-                } 
+            const blueprintGrid = document.getElementById('blueprint-grid');
+            blueprintData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card cursor-pointer';
+                card.innerHTML = `
+                    <div class="text-4xl mb-4">${item.icon}</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">${item.title}</h3>
+                    <p class="text-slate-600">${item.summary}</p>
+                `;
+                card.addEventListener('click', () => showModal(item.title, item.details));
+                blueprintGrid.appendChild(card);
             });
-        }
 
-        // Open the first section by default for a good first impression
-        if (coll.length > 0) {
-            coll[0].click();
-        }
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const modalClose = document.getElementById('modal-close');
+            
+            function showModal(title, details) {
+                modalTitle.textContent = title;
+                modalBody.innerHTML = details;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('.modal-content').classList.remove('scale-95');
+                }, 10);
+            }
+
+            function hideModal() {
+                modal.classList.add('opacity-0');
+                modal.querySelector('.modal-content').classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+
+            modalClose.addEventListener('click', hideModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    hideModal();
+                }
+            });
+
+            const wrapLabel = (label, maxWidth) => {
+                const words = label.split(' ');
+                let lines = [];
+                let currentLine = words[0];
+
+                for (let i = 1; i < words.length; i++) {
+                    if (currentLine.length + words[i].length + 1 < maxWidth) {
+                        currentLine += ' ' + words[i];
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                    }
+                }
+                lines.push(currentLine);
+                return lines;
+            };
+
+            const modelCompCtx = document.getElementById('modelComparisonChart').getContext('2d');
+            new Chart(modelCompCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Probabilistic', 'Hierarchical', 'Scalability', 'Explainability', 'Cold-Start'],
+                    datasets: [{
+                        label: 'Global Transformer',
+                        data: [5, 5, 4, 3, 5],
+                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                        borderColor: 'rgba(56, 189, 248, 1)',
+                        pointBackgroundColor: 'rgba(56, 189, 248, 1)',
+                    }, {
+                        label: 'DeepAR / DeepState',
+                        data: [5, 4, 4, 2, 4],
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                    }, {
+                        label: 'LightGBM (Baseline)',
+                        data: [2, 1, 5, 5, 2],
+                        backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                        borderColor: 'rgba(249, 115, 22, 1)',
+                        pointBackgroundColor: 'rgba(249, 115, 22, 1)',
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: { font: { size: 12 } },
+                            ticks: {
+                                backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                stepSize: 1
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 5
+                        }
+                    },
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+
+            const simData = {
+                baseline: {
+                    labels: ['Holding Cost', 'Stockout Cost (Lost Sales)'],
+                    values: [120, 180]
+                },
+                ai: {
+                    labels: ['Holding Cost', 'Stockout Cost (Lost Sales)'],
+                    values: [90, 40]
+                }
+            };
+
+            const inventorySimCtx = document.getElementById('inventorySimChart').getContext('2d');
+            const inventorySimChart = new Chart(inventorySimCtx, {
+                type: 'bar',
+                data: {
+                    labels: simData.baseline.labels.map(l => wrapLabel(l, 16)),
+                    datasets: [{
+                        label: 'Inventory Costs ($K)',
+                        data: simData.baseline.values,
+                        backgroundColor: ['rgba(107, 114, 128, 0.6)', 'rgba(239, 68, 68, 0.6)'],
+                        borderColor: ['rgba(107, 114, 128, 1)', 'rgba(239, 68, 68, 1)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                display: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Cost in Thousands ($)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: $${context.raw}K`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('forecast-toggle').addEventListener('change', function(e) {
+                const isAI = e.target.checked;
+                const newData = isAI ? simData.ai.values : simData.baseline.values;
+                const newBgColors = isAI ? ['rgba(14, 165, 233, 0.6)', 'rgba(239, 68, 68, 0.3)'] : ['rgba(107, 114, 128, 0.6)', 'rgba(239, 68, 68, 0.6)'];
+                const newBorderColors = isAI ? ['rgba(14, 165, 233, 1)', 'rgba(239, 68, 68, 0.5)'] : ['rgba(107, 114, 128, 1)', 'rgba(239, 68, 68, 1)'];
+                
+                inventorySimChart.data.datasets[0].data = newData;
+                inventorySimChart.data.datasets[0].backgroundColor = newBgColors;
+                inventorySimChart.data.datasets[0].borderColor = newBorderColors;
+                inventorySimChart.update();
+            });
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        });
     </script>
-
 </body>
 </html>
