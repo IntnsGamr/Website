@@ -1,763 +1,374 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NovelNest - Your Personal Reading Sanctuary</title>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <style>
-    /* Custom styles */
-    :root {
-      --background: 255, 255, 255;
-      --foreground: 10, 10, 10;
-      --card: 255, 255, 255;
-      --card-foreground: 10, 10, 10;
-      --popover: 255, 255, 255;
-      --popover-foreground: 10, 10, 10;
-      --primary: 79, 70, 229;
-      --primary-foreground: 255, 255, 255;
-      --secondary: 244, 244, 245;
-      --secondary-foreground: 39, 39, 42;
-      --muted: 244, 244, 245;
-      --muted-foreground: 113, 113, 122;
-      --accent: 244, 244, 245;
-      --accent-foreground: 39, 39, 42;
-      --destructive: 239, 68, 68;
-      --destructive-foreground: 255, 255, 255;
-      --border: 228, 228, 231;
-      --input: 228, 228, 231;
-      --ring: 79, 70, 229;
-      --radius: 0.5rem;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Blueprint: AI-Driven Supply Chain Forecasting</title>
+    <style>
+        /* --- Basic Reset and Typography --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
 
-    .dark {
-      --background: 24, 24, 27;
-      --foreground: 250, 250, 250;
-      --card: 39, 39, 42;
-      --card-foreground: 250, 250, 250;
-      --popover: 39, 39, 42;
-      --popover-foreground: 250, 250, 250;
-      --primary: 124, 58, 237;
-      --primary-foreground: 255, 255, 255;
-      --secondary: 39, 39, 42;
-      --secondary-foreground: 250, 250, 250;
-      --muted: 39, 39, 42;
-      --muted-foreground: 161, 161, 170;
-      --accent: 39, 39, 42;
-      --accent-foreground: 250, 250, 250;
-      --destructive: 248, 113, 113;
-      --destructive-foreground: 250, 250, 250;
-      --border: 63, 63, 70;
-      --input: 63, 63, 70;
-      --ring: 124, 58, 237;
-    }
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: rgb(var(--background));
-      color: rgb(var(--foreground));
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
+        h1 {
+            color: #004d99;
+            border-bottom: 3px solid #004d99;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
 
-    .bg-background {
-      background-color: rgb(var(--background));
-    }
+        h2 {
+            color: #0066cc;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
 
-    .bg-primary {
-      background-color: rgb(var(--primary));
-    }
+        h3 {
+            color: #333;
+            margin-top: 20px;
+        }
 
-    .bg-muted {
-      background-color: rgb(var(--muted));
-    }
+        p {
+            margin-bottom: 15px;
+        }
 
-    .text-primary {
-      color: rgb(var(--primary));
-    }
+        /* --- Collapsible Sections (for readability) --- */
+        .collapsible {
+            background-color: #eaf4ff;
+            color: #004d99;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
 
-    .text-muted-foreground {
-      color: rgb(var(--muted-foreground));
-    }
+        .active, .collapsible:hover {
+            background-color: #d6e8ff;
+        }
 
-    .text-primary-foreground {
-      color: rgb(var(--primary-foreground));
-    }
+        .content {
+            padding: 0 18px;
+            overflow: hidden;
+            background-color: #f9f9f9;
+            max-height: 0;
+            transition: max-height 0.3s ease-out;
+            border-left: 3px solid #0066cc;
+            margin-bottom: 20px;
+        }
 
-    .border-color {
-      border-color: rgb(var(--border));
-    }
+        /* --- Key Elements and Data Tables --- */
+        .key-recommendation {
+            background-color: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 1.1em;
+            border-radius: 4px;
+        }
 
-    .card {
-      background-color: rgb(var(--card));
-      color: rgb(var(--card-foreground));
-      border: 1px solid rgb(var(--border));
-      border-radius: var(--radius);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
 
-    .btn-primary {
-      background-color: rgb(var(--primary));
-      color: rgb(var(--primary-foreground));
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius);
-      font-weight: 500;
-      transition: opacity 0.2s ease;
-    }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
 
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
+        th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
 
-    .btn-outline {
-      background-color: transparent;
-      color: rgb(var(--foreground));
-      border: 1px solid rgb(var(--border));
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius);
-      font-weight: 500;
-      transition: background-color 0.2s ease;
-    }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
 
-    .btn-outline:hover {
-      background-color: rgb(var(--muted));
-    }
+        .kpi-target {
+            background-color: #e6ffe6;
+            border: 2px solid #4CAF50;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #004d99;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
 
-    .btn-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      padding: 0.5rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-icon:hover {
-      background-color: rgb(var(--muted));
-    }
-
-    .novel-card {
-      transition: transform 0.2s ease;
-    }
-
-    .novel-card:hover {
-      transform: translateY(-4px);
-    }
-
-    .tab {
-      padding: 0.5rem 1rem;
-      font-weight: 500;
-      border-radius: var(--radius);
-      cursor: pointer;
-    }
-
-    .tab.active {
-      background-color: rgb(var(--primary));
-      color: rgb(var(--primary-foreground));
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* Dark mode icon transitions */
-    .dark-icon {
-      display: none;
-    }
-
-    .light-icon {
-      display: inline-block;
-    }
-
-    .dark .dark-icon {
-      display: inline-block;
-    }
-
-    .dark .light-icon {
-      display: none;
-    }
-
-    /* Progress bar */
-    .progress-bar {
-      height: 0.375rem;
-      background-color: rgb(var(--muted));
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-
-    .progress-value {
-      height: 100%;
-      background-color: rgb(var(--primary));
-    }
-
-    /* Backdrop blur for header */
-    .backdrop-blur {
-      backdrop-filter: blur(8px);
-    }
-
-    /* Gradient backgrounds */
-    .bg-gradient {
-      background: linear-gradient(to bottom right, rgba(var(--primary), 0.2), rgba(var(--primary), 0.1));
-    }
-
-    /* Responsive utilities */
-    @media (max-width: 768px) {
-      .md\:hidden {
-        display: none;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .md\:block {
-        display: block;
-      }
-      .md\:flex {
-        display: flex;
-      }
-      .md\:hidden {
-        display: none;
-      }
-    }
-  </style>
+        .cost-range {
+            font-weight: bold;
+            color: #cc0000;
+        }
+    </style>
 </head>
 <body>
-  <div class="flex min-h-screen flex-col">
-    <!-- Header -->
-    <header class="sticky top-0 z-50 w-full border-b border-color bg-background backdrop-blur">
-      <div class="container mx-auto px-4 flex h-16 items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fas fa-book-open text-xl"></i>
-          <a href="#" class="text-xl font-bold">NovelNest</a>
-        </div>
-        <div class="hidden md:flex md:flex-1 md:items-center md:justify-center">
-          <div class="relative w-full max-w-md">
-            <i class="fas fa-search absolute left-3 top-3 text-muted-foreground text-sm"></i>
-            <input
-              type="search"
-              placeholder="Search for novels..."
-              class="w-full bg-background pl-10 pr-4 py-2 rounded-md border border-color"
-            />
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <nav class="hidden md:flex items-center gap-6">
-            <a href="#" class="text-sm font-medium text-muted-foreground hover:text-primary">Discover</a>
-            <a href="#" class="text-sm font-medium text-muted-foreground hover:text-primary">Library</a>
-            <a href="#" class="text-sm font-medium text-muted-foreground hover:text-primary">Profile</a>
-          </nav>
-          <button id="theme-toggle" class="btn-icon" aria-label="Toggle theme">
-            <i class="fas fa-sun light-icon"></i>
-            <i class="fas fa-moon dark-icon"></i>
-          </button>
-          <button class="btn-primary hidden md:block">Sign In</button>
-          <button class="btn-icon md:hidden">
-            <i class="fas fa-search"></i>
-          </button>
-          <button class="btn-icon md:hidden">
-            <i class="fas fa-bars"></i>
-          </button>
-        </div>
-      </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="flex-1">
-      <!-- Hero Section -->
-      <section class="w-full py-12 md:py-24 lg:py-32 bg-muted">
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="grid gap-6 lg:grid-cols-2 lg:gap-12">
-            <div class="flex flex-col justify-center space-y-4">
-              <div class="space-y-2">
-                <h1 class="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Your Personal Reading Sanctuary
-                </h1>
-                <p class="max-w-[600px] text-muted-foreground md:text-xl">
-                  Discover, bookmark, and immerse yourself in thousands of novels. Join our community of readers today.
-                </p>
-              </div>
-              <div class="flex flex-col gap-2 min-[400px]:flex-row">
-                <button class="btn-primary">Get Started</button>
-                <button class="btn-outline">Browse Library</button>
-              </div>
-            </div>
-            <div class="hidden lg:block">
-              <div class="relative h-[450px] w-[350px] rotate-3 rounded-2xl bg-gradient p-4 shadow-xl">
-                <div class="absolute inset-4 rounded-lg bg-background shadow-lg">
-                  <div class="p-6 space-y-4">
-                    <div class="h-6 w-2/3 rounded-md bg-primary opacity-20"></div>
-                    <div class="space-y-2">
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-2/3 rounded-md bg-muted"></div>
-                    </div>
-                    <div class="space-y-2">
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-full rounded-md bg-muted"></div>
-                      <div class="h-4 w-1/2 rounded-md bg-muted"></div>
-                    </div>
-                    <div class="flex justify-end">
-                      <div class="h-8 w-8 rounded-full bg-primary opacity-20"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div class="container">
 
-      <!-- Trending Section -->
-      <section class="w-full py-12 md:py-24 lg:py-32">
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="flex flex-col items-center justify-center space-y-4 text-center">
-            <div class="space-y-2">
-              <div class="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground">
-                Trending Now
-              </div>
-              <h2 class="text-3xl font-bold tracking-tighter md:text-4xl">Popular This Week</h2>
-              <p class="max-w-[900px] text-muted-foreground md:text-xl">
-                Discover what other readers are enjoying right now
-              </p>
-            </div>
-          </div>
-          <div class="mx-auto grid max-w-5xl grid-cols-1 gap-6 py-12 sm:grid-cols-2 md:grid-cols-3 lg:gap-12">
-            <!-- Novel Card 1 -->
-            <a href="#" class="novel-card group relative overflow-hidden rounded-lg shadow-lg">
-              <div class="aspect-[2/3] w-full bg-muted">
-                <div class="flex h-full items-center justify-center bg-gradient">
-                  <i class="fas fa-book-open text-4xl text-primary opacity-40"></i>
-                </div>
-              </div>
-              <div class="absolute bottom-0 w-full bg-background bg-opacity-90 p-4">
-                <h3 class="font-semibold text-lg">The Midnight Chronicles</h3>
-                <p class="text-sm text-muted-foreground">By J.K. Rowling</p>
-                <div class="mt-2 flex items-center text-sm">
-                  <div class="flex items-center">
-                    <i class="fas fa-chart-line mr-1 text-primary"></i>
-                    <span>4.8</span>
-                  </div>
-                  <div class="ml-4 flex items-center">
-                    <i class="fas fa-bookmark mr-1 text-primary"></i>
-                    <span>2.3k</span>
-                  </div>
-                </div>
-              </div>
-            </a>
-            
-            <!-- Novel Card 2 -->
-            <a href="#" class="novel-card group relative overflow-hidden rounded-lg shadow-lg">
-              <div class="aspect-[2/3] w-full bg-muted">
-                <div class="flex h-full items-center justify-center bg-gradient">
-                  <i class="fas fa-book-open text-4xl text-primary opacity-40"></i>
-                </div>
-              </div>
-              <div class="absolute bottom-0 w-full bg-background bg-opacity-90 p-4">
-                <h3 class="font-semibold text-lg">The Shadow Keeper</h3>
-                <p class="text-sm text-muted-foreground">By Neil Gaiman</p>
-                <div class="mt-2 flex items-center text-sm">
-                  <div class="flex items-center">
-                    <i class="fas fa-chart-line mr-1 text-primary"></i>
-                    <span>4.7</span>
-                  </div>
-                  <div class="ml-4 flex items-center">
-                    <i class="fas fa-bookmark mr-1 text-primary"></i>
-                    <span>1.8k</span>
-                  </div>
-                </div>
-              </div>
-            </a>
-            
-            <!-- Novel Card 3 -->
-            <a href="#" class="novel-card group relative overflow-hidden rounded-lg shadow-lg">
-              <div class="aspect-[2/3] w-full bg-muted">
-                <div class="flex h-full items-center justify-center bg-gradient">
-                  <i class="fas fa-book-open text-4xl text-primary opacity-40"></i>
-                </div>
-              </div>
-              <div class="absolute bottom-0 w-full bg-background bg-opacity-90 p-4">
-                <h3 class="font-semibold text-lg">Quantum Paradox</h3>
-                <p class="text-sm text-muted-foreground">By Andy Weir</p>
-                <div class="mt-2 flex items-center text-sm">
-                  <div class="flex items-center">
-                    <i class="fas fa-chart-line mr-1 text-primary"></i>
-                    <span>4.9</span>
-                  </div>
-                  <div class="ml-4 flex items-center">
-                    <i class="fas fa-bookmark mr-1 text-primary"></i>
-                    <span>3.1k</span>
-                  </div>
-                </div>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
+        <h1>Strategic Blueprint for AI-Driven Supply Chain Forecasting: A Proof-of-Concept Strategy</h1>
 
-      <!-- Browse by Genre Section -->
-      <section class="w-full py-12 md:py-24 lg:py-32 bg-muted">
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="flex flex-col items-center justify-center space-y-4 text-center">
-            <div class="space-y-2">
-              <h2 class="text-3xl font-bold tracking-tighter md:text-4xl">Browse by Genre</h2>
-              <p class="max-w-[900px] text-muted-foreground md:text-xl">
-                Find your next favorite read in our extensive collection
-              </p>
-            </div>
-          </div>
-          
-          <!-- Tabs -->
-          <div class="mt-8 w-full max-w-4xl mx-auto">
-            <div class="grid w-full grid-cols-4 md:grid-cols-7 gap-2">
-              <button class="tab active" data-tab="fantasy">Fantasy</button>
-              <button class="tab" data-tab="scifi">Sci-Fi</button>
-              <button class="tab" data-tab="romance">Romance</button>
-              <button class="tab" data-tab="mystery">Mystery</button>
-              <button class="tab hidden md:block" data-tab="thriller">Thriller</button>
-              <button class="tab hidden md:block" data-tab="historical">Historical</button>
-              <button class="tab hidden md:block" data-tab="more">More</button>
-            </div>
-            
-            <!-- Tab Content -->
-            <div class="mt-6">
-              <!-- Fantasy Tab -->
-              <div class="tab-content active" id="fantasy-content">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                  <!-- Fantasy Book 1 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">The Dragon's Legacy</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Sarah J. Maas</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.7</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <!-- Fantasy Book 2 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">Crown of Midnight</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Sarah J. Maas</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.6</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <!-- Fantasy Book 3 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">The Name of the Wind</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Patrick Rothfuss</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.9</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Sci-Fi Tab (Hidden by default) -->
-              <div class="tab-content" id="scifi-content">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                  <!-- Sci-Fi Book 1 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">Quantum Paradox</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Andy Weir</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.9</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <!-- Sci-Fi Book 2 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">The Martian</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Andy Weir</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.8</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <!-- Sci-Fi Book 3 -->
-                  <div class="card overflow-hidden">
-                    <div class="p-0">
-                      <div class="aspect-[2/1] w-full bg-muted">
-                        <div class="flex h-full items-center justify-center bg-gradient">
-                          <i class="fas fa-book-open text-2xl text-primary opacity-40"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-semibold">Dune</h3>
-                      <p class="text-sm text-muted-foreground mt-1">By Frank Herbert</p>
-                    </div>
-                    <div class="p-4 pt-0 flex justify-between">
-                      <div class="flex items-center text-sm">
-                        <i class="fas fa-chart-line mr-1 text-primary"></i>
-                        <span>4.7</span>
-                      </div>
-                      <button class="btn-outline text-sm">
-                        <i class="fas fa-bookmark mr-2"></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Other tab contents would be similar but are hidden by default -->
-            </div>
-          </div>
-        </div>
-      </section>
+        <button class="collapsible">I. Executive Summary: The Mandate for Predictive Agility</button>
+        <div class="content">
+            <p>The organization is actively pursuing a transition from reactive, historical-based inventory and sales planning to **proactive, artificial intelligence (AI)-driven predictive modeling**. This shift is essential for navigating modern supply chain uncertainty and disruption, offering a critical competitive advantage.</p>
+            <p>The objective of this **Proof-of-Concept (POC)** project is to create a clear, reliable model that successfully validates the power of AI in improving prediction accuracy, thereby **minimizing inventory risk and maximizing customer service levels**.</p>
+            <p>AI and Machine Learning (ML) overcome the limitations of traditional methods by processing vast, diverse datasets—specifically integrating **external, non-traditional signals**—to generate granular, highly accurate forecasts at the individual product (SKU) level.</p>
 
-      <!-- Features Section -->
-      <section class="w-full py-12 md:py-24 lg:py-32">
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="grid gap-10 px-10 md:gap-16 lg:grid-cols-2">
-            <div class="space-y-4">
-              <div class="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground">
-                Features
-              </div>
-              <h2 class="text-3xl font-bold tracking-tighter md:text-4xl">
-                Designed for the Modern Reader
-              </h2>
-              <p class="max-w-[600px] text-muted-foreground md:text-xl">
-                NovelNest offers a seamless reading experience with features that enhance your journey through every story.
-              </p>
+            <h3>Core Strategic Recommendations for the POC:</h3>
+            <div class="key-recommendation">
+                **Data Strategy:** Mandatory integration of crucial **exogenous variables** (economic indices, weather patterns, social trends) with internal operational data is required to achieve model robustness and contextual relevance.
             </div>
-            <div class="grid gap-6 lg:grid-cols-2">
-              <!-- Feature 1 -->
-              <div class="card">
-                <div class="p-6">
-                  <i class="fas fa-bookmark text-3xl text-primary mb-4"></i>
-                  <h3 class="text-xl font-semibold mb-2">Smart Bookmarks</h3>
-                  <p class="text-muted-foreground">
-                    Never lose your place again. Our smart bookmarks remember exactly where you left off.
-                  </p>
-                </div>
-              </div>
-              
-              <!-- Feature 2 -->
-              <div class="card">
-                <div class="p-6">
-                  <i class="fas fa-book text-3xl text-primary mb-4"></i>
-                  <h3 class="text-xl font-semibold mb-2">Personal Library</h3>
-                  <p class="text-muted-foreground">
-                    Organize your collection with custom shelves and categories that fit your reading style.
-                  </p>
-                </div>
-              </div>
-              
-              <!-- Feature 3 -->
-              <div class="card">
-                <div class="p-6">
-                  <i class="fas fa-sun text-3xl text-primary mb-4"></i>
-                  <h3 class="text-xl font-semibold mb-2">Light & Dark Modes</h3>
-                  <p class="text-muted-foreground">
-                    Read comfortably day or night with customizable themes that are easy on your eyes.
-                  </p>
-                </div>
-              </div>
-              
-              <!-- Feature 4 -->
-              <div class="card">
-                <div class="p-6">
-                  <i class="fas fa-chart-line text-3xl text-primary mb-4"></i>
-                  <h3 class="text-xl font-semibold mb-2">Community Insights</h3>
-                  <p class="text-muted-foreground">
-                    Discover what others think with ratings and reviews from our passionate community.
-                  </p>
-                </div>
-              </div>
+            <div class="key-recommendation">
+                **Modeling Strategy:** Utilization of a **Hybrid Ensemble Modeling Approach**, combining the efficiency of standard ML models (e.g., Prophet) with the pattern recognition capabilities of Deep Learning models (e.g., LSTM), using publicly available data for rapid validation.
             </div>
-          </div>
+            <div class="key-recommendation">
+                **Performance Measurement:** The primary measure of success must be the **Weighted Mean Absolute Percentage Error (WMAPE)**. The initial quantifiable goal is to target a **10% reduction in WMAPE** for the chosen product line relative to the baseline.
+            </div>
         </div>
-      </section>
 
-      <!-- CTA Section -->
-      <section class="w-full py-12 md:py-24 lg:py-32 bg-muted">
-        <div class="container mx-auto grid items-center justify-center gap-4 px-4 text-center md:px-6">
-            <div class="space-y-3">
-              <h2 class="text-3xl font-bold tracking-tighter md:text-4xl">
-                Join Our Reading Community
-              </h2>
-              <p class="mx-auto max-w-[600px] text-muted-foreground md:text-xl">
-                Sign up today and get access to thousands of novels, personalized recommendations, and more.
-              </p>
-            </div>
-            <div class="mx-auto w-full max-w-sm space-y-2">
-              <form class="flex flex-col gap-2 sm:flex-row">
-                <input type="email" placeholder="Enter your email" class="w-full px-3 py-2 rounded-md border border-color" />
-                <button type="submit" class="btn-primary">Get Started</button>
-              </form>
-              <p class="text-xs text-muted-foreground">
-                By signing up, you agree to our
-                <a href="#" class="underline underline-offset-2">
-                  Terms & Conditions
-                </a>
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
+        <button class="collapsible">II. Strategic Justification and Business Context</button>
+        <div class="content">
+            <h2>2.1. Moving Beyond Traditional Forecasting</h2>
+            <p>Traditional forecasting methodologies, relying predominantly on internal historical trends, are insufficient in today’s volatile markets. **AI and ML fundamentally revolutionize demand forecasting** by allowing companies to process enormous volumes of disparate data and identify complex non-linear patterns and correlations that remain opaque to human analysts.</p>
 
-      <!-- Footer -->
-      <footer class="w-full border-t border-color py-6">
-        <div class="container mx-auto px-4 flex flex-col items-center justify-between gap-4 md:flex-row md:gap-0">
-          <div class="flex items-center gap-2">
-            <i class="fas fa-book-open"></i>
-            <p class="text-center text-sm leading-loose md:text-left">
-              &copy; <span id="current-year"></span> NovelNest. All rights reserved.
-            </p>
-          </div>
-          <nav class="flex gap-4 sm:gap-6">
-            <a href="#" class="text-sm font-medium hover:underline underline-offset-4">
-              Terms
-            </a>
-            <a href="#" class="text-sm font-medium hover:underline underline-offset-4">
-              Privacy
-            </a>
-            <a href="#" class="text-sm font-medium hover:underline underline-offset-4">
-              Contact
-            </a>
-          </nav>
+            <h2>2.2. The Opportunity: Predictive Risk Management</h2>
+            <p>The integration of a broad spectrum of external data, reflecting macroeconomic shifts and evolving consumer behavior, is key. This elevates the forecasting function from simple demand prediction to a sophisticated system of **predictive risk management**. By introducing external variables that act as **early warning systems**, the model can proactively adjust stock and campaign strategies, mitigating potential risks well before internal sales figures definitively indicate a downturn.</p>
+
+            <h2>2.3. Defining the POC Scope and Success Framework</h2>
+            <p>The objective is to demonstrate measurable and tangible improvement in prediction accuracy within a specific product line or region. Success will be validated not only by superior accuracy metrics but also by **operational excellence**, including reduced material waste and improved workforce efficiency.</p>
         </div>
-      </footer>
+
+        <button class="collapsible">III. Data Identification and Feature Engineering Roadmap (Deliverable 1)</button>
+        <div class="content">
+            <p>Effective AI forecasting requires a holistic dataset composed of both **proprietary operational history** and **contextual external signals**. The model’s robustness relies entirely on the quality and breadth of these features.</p>
+
+            <h3>3.1. Internal Data Pillars: Establishing the Foundational Feature Set</h3>
+            <ul>
+                <li>**Transactional and Operational Data:** Customer orders, shipments, delivery times, and product returns (baseline demand volume).</li>
+                <li>**Customer Demand Patterns:** Sales trends, pricing, promotions, and purchasing behavior (identifying seasonality and promotional lift).</li>
+                <li>**Inventory and Supplier Data:** Real-time stock levels, turnover rates, and vendor lead times (shaping optimized replenishment schedules).</li>
+            </ul>
+
+            <h3>3.2. Leveraging External Signals: Contextualizing Demand (Exogenous Variables)</h3>
+            <p>Integrating these external signals makes the forecast **responsive and accurate** against shifting market conditions and unpredictable forces. This allows the system to perform **Predictive Risk Management**.</p>
+            <ul>
+                <li>**Environmental and Meteorological Data:** Local weather, temperature, and severe weather events (impacts localized, short-term demand).</li>
+                <li>**Economic Indicators:** GDP growth, inflation, interest rates, consumer confidence indices, fuel prices (provides macro context for long-term shifts).</li>
+                <li>**Market and Societal Trends:** Trade policies, geopolitical events, competitor actions, and social media sentiment (dynamic early warning system).</li>
+            </ul>
+
+            <h3>AI Forecasting Data Requirement Matrix: Internal vs. External Sources</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data Type Cluster</th>
+                        <th>Source</th>
+                        <th>Specific Data Examples</th>
+                        <th>Justification for Predictive Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Demand History</td>
+                        <td>Internal</td>
+                        <td>Historical sales volumes, promotional discounts, pricing structure.</td>
+                        <td>Establishes baseline trend, seasonality, and the impact of price elasticity.</td>
+                    </tr>
+                    <tr>
+                        <td>Operational Status</td>
+                        <td>Internal</td>
+                        <td>Real-time Inventory levels, supplier lead times, stockout instances.</td>
+                        <td>Optimizes replenishment and enforces physical supply chain constraints.</td>
+                    </tr>
+                    <tr>
+                        <td>Macro Context</td>
+                        <td>External</td>
+                        <td>GDP growth, interest rates, consumer confidence indices, fuel prices.</td>
+                        <td>Provides context for overall economic health and major, long-term demand shifts.</td>
+                    </tr>
+                    <tr>
+                        <td>Environment & Events</td>
+                        <td>External</td>
+                        <td>Local weather conditions, holidays, competitor activity, social media sentiment.</td>
+                        <td>Captures immediate, localized, and short-term demand fluctuations.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button class="collapsible">IV. Proof-of-Concept (POC) Model Development Plan (Deliverable 2)</button>
+        <div class="content">
+            <h2>4.1. Sourcing Public Data for Validation</h2>
+            <p>The project will leverage established, well-structured time-series datasets available on public platforms (e.g., Kaggle) to ensure **rapid, cost-effective validation** of the AI methodology before integrating complex proprietary data.</p>
+
+            <h2>4.2. Comparative Analysis of Forecasting Architectures</h2>
+            <p>Testing multiple model classes is required, as the optimal architecture depends on the specific demand profile.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model Class</th>
+                        <th>Example Algorithm</th>
+                        <th>Primary Strength in Forecasting</th>
+                        <th>Key Limitation/Complexity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Statistical</td>
+                        <td>ARIMA</td>
+                        <td>Interpretable, good for stable time series and strong for short-term forecasts.</td>
+                        <td>Limited capability to handle complex, non-linear exogenous variables.</td>
+                    </tr>
+                    <tr>
+                        <td>Machine Learning (ML)</td>
+                        <td>Prophet</td>
+                        <td>Handles seasonality, holiday effects, and missing data robustly; designed for business time series.</td>
+                        <td>Can be less robust on highly specialized or extremely non-stationary datasets.</td>
+                    </tr>
+                    <tr>
+                        <td>Deep Learning (DL)</td>
+                        <td>LSTM/RNN</td>
+                        <td>Best for capturing long-term non-linear characteristics and sequential data dependencies.</td>
+                        <td>High computational cost, requires extensive data volume, and less effective at modeling seasonality.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>4.3. The Necessity of Hybrid/Ensemble Modeling</h2>
+            <p>Research consistently demonstrates that **Ensemble methods achieve superior predictive accuracy and overall robustness**. The technical strategy for the POC is to develop a **Hybrid Ensemble Model**—merging Prophet (for seasonality) with an LSTM network (for complex non-linear market effects from exogenous variables). This mitigates the weaknesses of any single model.</p>
+
+            <h2>4.4. POC Implementation Workflow</h2>
+            <ol>
+                <li>**Data Preprocessing and Cleansing:** Cleanse, synchronize, and normalize the public dataset.</li>
+                <li>**Feature Engineering:** Generate advanced features (lagged sales, rolling averages, holiday flags).</li>
+                <li>**Baseline Model Establishment:** Deploy a simple statistical model (e.g., ARIMA) to quantify a minimum accuracy benchmark.</li>
+                <li>**Iterative Model Training and Optimization:** Train and optimize candidate models (Prophet, LSTM), focusing on mitigating anomalies.</li>
+                <li>**Ensemble Construction and Validation:** Combine models to produce the final, highly accurate ensemble forecast.</li>
+            </ol>
+        </div>
+
+        <button class="collapsible">V. Quantifiable Performance Measurement and Success Metrics (Deliverable 3)</button>
+        <div class="content">
+            <h2>5.1. Defining Core Forecasting KPIs</h2>
+            <p>The **Weighted Mean Absolute Percentage Error (WMAPE)** is the most critical metric for the POC because it focuses the optimization effort on errors that have the largest operational and financial impact (i.e., high-volume or high-value items).</p>
+
+            <h3>Critical KPIs for Demand Forecasting POC Evaluation</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Calculation Focus</th>
+                        <th>Strategic Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MAE</td>
+                        <td>Linear Scale Error (e.g., Units Off).</td>
+                        <td>Robust to outliers; measures average error magnitude for direct inventory impact.</td>
+                    </tr>
+                    <tr>
+                        <td>MAPE</td>
+                        <td>Relative Error Percentage.</td>
+                        <td>Simple, widely understood for benchmarking across categories or companies.</td>
+                    </tr>
+                    <tr>
+                        <td>**WMAPE**</td>
+                        <td>**Volume-Impacted Percentage Error.**</td>
+                        <td>**Essential for high-value SKUs; focuses optimization effort on financially significant errors.**</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>5.2. Establishing Measurable Performance Targets</h2>
+            <div class="kpi-target">
+                **Primary Quantifiable Goal:** Reduce the **Weighted Mean Absolute Percentage Error (WMAPE)** by **10%** in the chosen product line within the first six months of POC deployment, relative to the current baseline.
+            </div>
+
+            <h2>5.3. Linking Forecasting Accuracy to Business Impact (Secondary KPIs)</h2>
+            <ul>
+                <li>**Inventory Efficiency:** Measurable decrease in the volume of safety stock required.</li>
+                <li>**Service Level Improvement:** Quantifiable reduction in the stockout rate and improved customer satisfaction.</li>
+                <li>**Waste and Cost Reduction:** Decrease in costs associated with obsolete inventory and excessive holding expenses.</li>
+            </ul>
+        </div>
+
+        <button class="collapsible">VI. Conclusion and Strategic Expansion</button>
+        <div class="content">
+            <h2>6.1. Summary of POC Validation</h2>
+            <p>Upon successful validation (achieving the 10% WMAPE reduction), the organization will possess clear, reliable evidence of the AI model's capability to deliver quantifiable business advantages and manage volatility better than traditional methods.</p>
+
+            <h2>6.2. Roadmap for Enterprise Scaling (MLOps)</h2>
+            <p>Following a successful POC, the infrastructure must be scaled into a production-ready system (MLOps) to realize full enterprise benefits.</p>
+
+            <h3>Phase 1: Minimum Viable Product (MVP) Development</h3>
+            <ul>
+                <li>**Scope:** Integration of the validated ensemble model with **proprietary internal company data** (full SKU coverage).</li>
+                <li>**Deliverables:** Full product catalog coverage; MLOps scripts for **automated retraining**; deployment of a forecast dashboard/API.</li>
+                <li>**Estimated Cost Range:** <span class="cost-range">$40,000 to $65,000.</span></li>
+            </ul>
+
+            <h3>Phase 2: Production Roll-out and Scaling</h3>
+            <ul>
+                <li>**Scope:** Expanding the solution across multiple regions and diverse product categories.</li>
+                <li>**Deliverables:** Implementation of **24/7 monitoring** and automated retraining pipelines (CI/CD); comprehensive integration with ERP/planning tools.</li>
+                <li>**Estimated Cost Range:** <span class="cost-range">$90,000 to $190,000.</span></li>
+            </ul>
+
+            <h2>6.3. Final Strategic Recommendation</h2>
+            <p>The AI model must be treated as an active strategic asset, requiring **ongoing refinement and continuous monitoring** of WMAPE. Automated retraining processes are key to guaranteeing that the model maintains its predictive power as new data and novel external influences emerge.</p>
+        </div>
+
     </div>
 
-    <!-- JavaScript for theme toggle and tabs -->
     <script>
-      // Set current year in footer
-      document.getElementById('current-year').textContent = new Date().getFullYear();
-      
-      // Theme toggle functionality
-      const themeToggle = document.getElementById('theme-toggle');
-      
-      // Check for saved theme preference or use system preference
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const savedTheme = localStorage.getItem('theme');
-      
-      // Apply the right theme on initial load
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      
-      // Toggle theme when button is clicked
-      themeToggle.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      });
-      
-      // Tab functionality
-      const tabs = document.querySelectorAll('.tab');
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          // Remove active class from all tabs
-          tabs.forEach(t => t.classList.remove('active'));
-          
-          // Add active class to clicked tab
-          tab.classList.add('active');
-          
-          // Hide all tab content
-          const tabContents = document.querySelectorAll('.tab-content');
-          tabContents.forEach(content => {
-            content.classList.remove('active');
-          });
-          
-          // Show the corresponding tab content
-          const tabId = tab.getAttribute('data-tab');
-          const activeContent = document.getElementById(`${tabId}-content`);
-          if (activeContent) {
-            activeContent.classList.add('active');
-          }
-        });
-      });
-    </script>
-  </body>
-</html>
+        /* --- JavaScript for Collapsible Sections --- */
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
 
+        for (i = 0; i < coll.length; i++) {
+            coll[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                } 
+            });
+        }
+
+        // Open the first section by default for a good first impression
+        if (coll.length > 0) {
+            coll[0].click();
+        }
+    </script>
+
+</body>
+</html>
