@@ -47,12 +47,12 @@
             max-width: 700px;
             margin-left: auto;
             margin-right: auto;
-            height: 300px; /* Reduced base height for mobile view */
+            height: 300px; 
             max-height: 400px;
         }
         @media (min-width: 768px) {
             .chart-container {
-                height: 400px; /* Increased height for desktop/tablet */
+                height: 400px; 
             }
         }
         .pseudo-code {
@@ -89,7 +89,7 @@
             text-align: center;
             position: absolute;
             z-index: 10;
-            font-size: 0.75rem; /* Slightly smaller font for mobile nodes */
+            font-size: 0.75rem; 
             font-weight: 500;
             transition: all 0.3s ease-in-out;
         }
@@ -108,6 +108,16 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.6; }
         }
+        /* Mobile Menu Styles */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        #mobile-menu.open {
+            max-height: 500px; /* Sufficient height to show all links */
+            transition: max-height 0.5s ease-in;
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -116,7 +126,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-5">
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">ESG-Aware Supply Chain POC</h1>
-                <nav class="hidden md:flex space-x-7 text-sm font-medium text-slate-600">
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-7 text-sm font-medium text-slate-600" id="desktop-nav">
                     <a href="#overview" class="nav-link active">Overview</a>
                     <a href="#forecasting" class="nav-link">AI Forecasting</a>
                     <a href="#tradeoffs" class="nav-link">Trade-off Engine</a>
@@ -124,6 +135,21 @@
                     <a href="#rl" class="nav-link">RL Optimizer</a>
                     <a href="#roadmap" class="nav-link">Roadmap</a>
                 </nav>
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button" class="md:hidden p-2 text-slate-600 hover:text-indigo-600 transition">
+                    <span class="text-2xl">☰</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu Container -->
+        <div id="mobile-menu" class="md:hidden bg-slate-50 border-t border-slate-200">
+            <div class="flex flex-col space-y-2 p-4 text-sm font-medium text-slate-700">
+                <a href="#overview" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">Overview</a>
+                <a href="#forecasting" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">AI Forecasting</a>
+                <a href="#tradeoffs" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">Trade-off Engine</a>
+                <a href="#twin" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">Virtual Twin</a>
+                <a href="#rl" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">RL Optimizer</a>
+                <a href="#roadmap" class="mobile-nav-link p-2 rounded-lg hover:bg-indigo-100 transition">Roadmap</a>
             </div>
         </div>
     </header>
@@ -394,15 +420,34 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const navLinks = document.querySelectorAll('.nav-link');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
     const contentSections = document.querySelectorAll('.content-section');
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
     let tradeoffChart;
+
+    function closeMobileMenu() {
+        mobileMenu.classList.remove('open');
+    }
+
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('open');
+    });
 
     const navigateTo = (hash) => {
         const targetHash = hash || '#overview';
         const targetSection = document.querySelector(targetHash);
 
+        // Update desktop nav links
         navLinks.forEach(link => {
             link.classList.toggle('active', link.getAttribute('href') === targetHash);
+        });
+        // Update mobile nav links (optional visual feedback for mobile)
+        mobileNavLinks.forEach(link => {
+            link.classList.remove('bg-indigo-200');
+            if (link.getAttribute('href') === targetHash) {
+                link.classList.add('bg-indigo-200');
+            }
         });
 
         contentSections.forEach(section => {
@@ -413,13 +458,23 @@ document.addEventListener('DOMContentLoaded', () => {
             initTradeoffChart();
         }
         if (targetHash === '#twin') {
-            // Re-run setupTwinCanvas to draw paths based on current layout dimensions
             setupTwinCanvas();
         }
+        
+        closeMobileMenu(); 
         window.scrollTo(0, 0); 
     };
 
     navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetHash = e.currentTarget.getAttribute('href');
+            navigateTo(targetHash);
+            window.history.pushState(null, null, targetHash);
+        });
+    });
+    
+    mobileNavLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const targetHash = e.currentTarget.getAttribute('href');
@@ -761,22 +816,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (roadmapDetails[titleText]) {
              detailsElement.innerHTML = roadmapDetails[titleText].map(line => {
-                // Ensure bolding is correctly applied and format lines as paragraphs
                 let htmlLine = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
                 return `<p class="mt-2 text-slate-600 text-sm">${htmlLine}</p>`;
             }).join('');
         }
         
-        // Add click listener for toggling visibility
         item.addEventListener('click', () => {
             detailsElement.classList.toggle('hidden');
         });
     });
-    // Ensure all details start hidden
     document.querySelectorAll('.timeline-item .details').forEach(d => d.classList.add('hidden'));
 
 });
 </script>
 </body>
 </html>
+
 
