@@ -47,12 +47,12 @@
             max-width: 700px;
             margin-left: auto;
             margin-right: auto;
-            height: 350px;
-            max-height: 450px;
+            height: 300px; /* Reduced base height for mobile view */
+            max-height: 400px;
         }
         @media (min-width: 768px) {
             .chart-container {
-                height: 400px;
+                height: 400px; /* Increased height for desktop/tablet */
             }
         }
         .pseudo-code {
@@ -89,9 +89,14 @@
             text-align: center;
             position: absolute;
             z-index: 10;
-            font-size: 0.875rem;
+            font-size: 0.75rem; /* Slightly smaller font for mobile nodes */
             font-weight: 500;
             transition: all 0.3s ease-in-out;
+        }
+        @media (min-width: 768px) {
+            .supply-chain-node {
+                font-size: 0.875rem;
+            }
         }
         .disrupted {
             background-color: #dc2626 !important;
@@ -110,7 +115,7 @@
     <header class="bg-white sticky top-0 z-50 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-5">
-                <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">ESG-Aware Supply Chain POC</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">ESG-Aware Supply Chain POC</h1>
                 <nav class="hidden md:flex space-x-7 text-sm font-medium text-slate-600">
                     <a href="#overview" class="nav-link active">Overview</a>
                     <a href="#forecasting" class="nav-link">AI Forecasting</a>
@@ -126,23 +131,23 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
 
         <section id="overview" class="content-section active text-center">
-            <h2 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Research-to-Execution Blueprint</h2>
-            <p class="mt-4 max-w-4xl mx-auto text-xl text-slate-600">A cutting-edge solution to link <strong>demand forecasting, emissions optimization, and a 3D virtual twin</strong> for resilient logistics.</p>
-            <div class="grid md:grid-cols-3 gap-8 mt-12">
-                <div class="card p-6 border-t-4 border-indigo-600">
-                    <p class="text-4xl mb-3">📈</p>
-                    <h3 class="font-bold text-lg text-slate-800">Probabilistic Forecasting</h3>
-                    <p class="mt-2 text-slate-600 text-sm">Quantile forecasts (P90) feed an optimization model that includes <strong>monetized carbon cost</strong> in its decision-making.</p>
+            <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 mt-4">Research-to-Execution Blueprint</h2>
+            <p class="mt-4 max-w-4xl mx-auto text-lg sm:text-xl text-slate-600">A cutting-edge solution to link <strong>demand forecasting, emissions optimization, and a 3D virtual twin</strong> for resilient logistics.</p>
+            <div class="grid md:grid-cols-3 gap-6 sm:gap-8 mt-12">
+                <div class="card p-6 sm:p-8 bg-indigo-50 border-t-8 border-indigo-600 shadow-xl">
+                    <p class="text-4xl sm:text-5xl mb-3">📈</p>
+                    <h3 class="font-bold text-lg sm:text-xl text-slate-800">Probabilistic Forecasting</h3>
+                    <p class="mt-3 text-slate-600 text-sm sm:text-base">Quantile forecasts (P90) feed an optimization model that includes <strong>monetized carbon cost</strong> in its decision-making.</p>
                 </div>
-                <div class="card p-6 border-t-4 border-indigo-600">
-                    <p class="text-4xl mb-3">🌍</p>
-                    <h3 class="font-bold text-lg text-slate-800">Carbon-Cost-Time Frontier</h3>
-                    <p class="mt-2 text-slate-600 text-sm">Interactive simulation to map out Pareto-optimal solutions, making <strong>ESG trade-offs</strong> explicit and quantifiable.</p>
+                <div class="card p-6 sm:p-8 bg-indigo-50 border-t-8 border-indigo-600 shadow-xl">
+                    <p class="text-4xl sm:text-5xl mb-3">🌍</p>
+                    <h3 class="font-bold text-lg sm:text-xl text-slate-800">Carbon-Cost-Time Frontier</h3>
+                    <p class="mt-3 text-slate-600 text-sm sm:text-base">Interactive simulation to map out Pareto-optimal solutions, making <strong>ESG trade-offs</strong> explicit and quantifiable.</p>
                 </div>
-                <div class="card p-6 border-t-4 border-indigo-600">
-                    <p class="text-4xl mb-3">⚙️</p>
-                    <h3 class="font-bold text-lg text-slate-800">Hyper-Automated Logistics</h3>
-                    <p class="mt-2 text-slate-600 text-sm">Reinforcement Learning agents optimize carrier selection and routing within the <strong>live Virtual Twin</strong> environment.</p>
+                <div class="card p-6 sm:p-8 bg-indigo-50 border-t-8 border-indigo-600 shadow-xl">
+                    <p class="text-4xl sm:text-5xl mb-3">⚙️</p>
+                    <h3 class="font-bold text-lg sm:text-xl text-slate-800">Hyper-Automated Logistics</h3>
+                    <p class="mt-3 text-slate-600 text-sm sm:text-base">Reinforcement Learning agents optimize carrier selection and routing within the <strong>live Virtual Twin</strong> environment.</p>
                 </div>
             </div>
         </section>
@@ -151,8 +156,8 @@
             <h2 class="text-3xl font-bold mb-8 text-slate-900">AI Forecasting with Emissions-Aware Optimization</h2>
             <p class="mb-8 text-lg text-slate-600">This system uses <strong>Temporal Fusion Transformers (TFT)</strong> for granular demand prediction, providing a full probability distribution (quantiles) rather than a single point forecast. This allows the Decision Layer to set <strong>emissions-informed safety stock</strong> by balancing potential stockout costs against inventory carbon footprint.</p>
 
-            <div class="grid lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-2 card p-8">
+            <div class="grid lg:grid-cols-3 gap-6 sm:gap-8">
+                <div class="lg:col-span-2 card p-6 sm:p-8">
                     <h3 class="font-semibold text-xl mb-4 text-slate-800">Safety Stock & Reorder Point Calculation</h3>
                     <p class="text-slate-600 mb-6 text-sm">Adjust the sliders to see how the desired service level (P-level) and the assigned cost of carbon influence the calculated inventory policy.</p>
                     <div class="space-y-6">
@@ -179,7 +184,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card p-8 bg-indigo-50 border-t-4 border-indigo-600">
+                <div class="card p-6 sm:p-8 bg-indigo-50 border-t-4 border-indigo-600">
                     <p class="text-sm font-semibold text-indigo-700 mb-2">OPTIMIZED DECISION</p>
                     <h4 class="text-2xl font-extrabold text-indigo-800">Reorder Point</h4>
                     <p class="text-5xl font-extrabold text-indigo-600 mt-2" id="reorderPoint">135 units</p>
@@ -192,27 +197,27 @@
         <section id="tradeoffs" class="content-section">
             <h2 class="text-3xl font-bold mb-8 text-slate-900">Trade-off Simulation Engine: Cost-Time-Carbon Frontier</h2>
             <p class="mb-8 text-lg text-slate-600">The simulation engine provides a <strong>Pareto-optimal set of solutions</strong> for logistics decisions. This chart visualizes the conflicting goals of minimizing cost vs. minimizing carbon. Hover over the points to see the associated lead time and select a business rule to highlight the optimal strategy.</p>
-            <div class="card p-8">
+            <div class="card p-6 sm:p-8">
                  <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-6">
                     <h3 class="font-semibold text-xl text-slate-800 mb-4 md:mb-0">Strategy Pareto Frontier (Cost vs. Carbon)</h3>
                     <div class="w-full md:w-auto">
                         <fieldset>
                             <legend class="sr-only">Business Rule Selection</legend>
-                            <div id="tradeoff-controls" class="inline-flex rounded-lg shadow-sm border border-slate-200 bg-slate-50 text-sm">
-                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-l-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                            <div id="tradeoff-controls" class="inline-flex rounded-lg shadow-sm border border-slate-200 bg-slate-50 text-sm w-full sm:w-auto">
+                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-l-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white flex-1 text-center">
                                     <input type="radio" name="business-rule" value="cost" class="hidden" checked> 💸 Lowest Cost
                                 </label>
-                                <label class="p-2 cursor-pointer transition-colors duration-200 has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                                <label class="p-2 cursor-pointer transition-colors duration-200 has-[:checked]:bg-indigo-600 has-[:checked]:text-white flex-1 text-center">
                                     <input type="radio" name="business-rule" value="balanced" class="hidden"> ⚖️ Balanced
                                 </label>
-                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-r-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-r-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white flex-1 text-center">
                                     <input type="radio" name="business-rule" value="carbon" class="hidden"> 🌿 Lowest Carbon
                                 </label>
                             </div>
                         </fieldset>
                     </div>
                 </div>
-                <div class="grid md:grid-cols-3 gap-8 items-center">
+                <div class="grid md:grid-cols-3 gap-6 sm:gap-8 items-center">
                     <div class="md:col-span-2">
                        <div class="chart-container">
                             <canvas id="tradeoffChart"></canvas>
@@ -246,8 +251,9 @@
         <section id="twin" class="content-section">
              <h2 class="text-3xl font-bold mb-8 text-slate-900">3D Virtual Twin: Real-time Disruption Simulation</h2>
              <p class="mb-8 text-lg text-slate-600">The Virtual Twin links to <strong>live external data</strong> (weather, traffic, port status) and runs disruption scenarios to predict impacts. This 2D representation simulates a simple logistics flow, allowing you to trigger events and see the immediate visualization of stress and KPI degradation.</p>
-            <div class="card p-8">
-                 <div class="grid lg:grid-cols-4 gap-8">
+            <div class="card p-6 sm:p-8">
+                 <div class="grid lg:grid-cols-4 gap-6 sm:gap-8">
+                     <!-- Control Panel comes first on small screens (default stacking) -->
                      <div class="lg:col-span-1">
                         <h3 class="font-semibold text-xl mb-4 text-slate-800">Scenario Controls</h3>
                         <p class="text-slate-600 mb-6 text-sm">Select a scenario to visualize its immediate effect on the network and business metrics.</p>
@@ -266,7 +272,8 @@
                              </div>
                          </div>
                      </div>
-                     <div id="twinContainer" class="lg:col-span-3 relative h-[400px] border border-slate-200 rounded-lg bg-white">
+                     <!-- Virtual Twin Visualization -->
+                     <div id="twinContainer" class="lg:col-span-3 relative h-[300px] sm:h-[400px] border border-slate-200 rounded-lg bg-white mt-8 lg:mt-0">
                         <canvas id="twinCanvas" class="absolute inset-0 w-full h-full z-1"></canvas>
                         
                         <!-- Nodes remain and are given higher z-index -->
@@ -283,8 +290,8 @@
         <section id="rl" class="content-section">
             <h2 class="text-3xl font-bold mb-8 text-slate-900">Reinforcement Learning for Multi-Objective Optimization</h2>
             <p class="mb-8 text-lg text-slate-600">RL agents learn optimal, non-linear policies for routing and carrier selection by training within the <strong>Virtual Twin simulator</strong>. The goal is to maximize a custom <strong>multi-objective reward function</strong> that rigorously penalizes both monetary cost and carbon emissions.</p>
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="card p-8">
+            <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
+                <div class="card p-6 sm:p-8">
                     <h3 class="font-semibold text-xl mb-4 text-slate-800">RL Formulation Components</h3>
                     <div class="space-y-3 text-sm">
                         <div class="p-3 bg-slate-50 rounded-lg border-l-4 border-slate-200">
@@ -301,7 +308,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card p-8">
+                <div class="card p-6 sm:p-8">
                     <h3 class="font-semibold text-xl mb-4 text-slate-800">Multi-Objective Reward Function (Pseudocode)</h3>
                     <div class="pseudo-code">
                         function calculate_reward(state, action):
@@ -334,28 +341,52 @@
         </section>
 
         <section id="roadmap" class="content-section">
-            <h2 class="text-3xl font-bold mb-8 text-slate-900">Phased 16-Week POC Roadmap</h2>
-            <p class="mb-8 text-lg text-slate-600">An agile, four-phase plan to deliver a fully evaluated Proof of Concept. Click on the phase titles to expand the key activities and deliverables for each 4-week increment.</p>
+            <h2 class="text-3xl font-bold mb-8 text-slate-900">Phased 16-Week POC Roadmap: Week-by-Week Breakdown</h2>
+            <p class="mb-8 text-lg text-slate-600">A detailed, weekly sprint plan ensuring technical rigor and measurable progress toward the final stakeholder demonstration.</p>
             <div class="relative pl-5 border-l-4 border-slate-200">
-                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 1-3: Establish data pipelines for internal (ERP, TMS) and external (weather, emissions factors) data. Perform initial data quality assessment and map emissions data to logistics activities.">
-                    <h3 class="font-bold text-xl text-indigo-600">Phase 1: 📊 Foundation & Emissions Mapping</h3>
-                    <p class="text-sm text-slate-500 mb-2">Weeks 1-3</p>
-                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Data readiness and Scope 3 proxy mapping. Deliverables: Consolidated feature store, initial emissions model (activity-based).</p>
+
+                <div class="mb-12 ml-4 timeline-item">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 1: 📊 Foundation & Emissions Mapping (Weeks 1-4)</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 1-4</p>
+                    <div class="mt-2 text-slate-600 text-sm hidden details">
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 1:</strong> Data Ingestion Setup. Connect to ERP/TMS for historical demand, inventory, and logistics logs. Establish a <strong>Feature Store (e.g., Feast)</strong> schema for time-series data.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 2:</strong> Emissions Data Mapping. Ingest base carrier emissions factors (Scope 3, Category 4). Implement <strong>activity-based estimation logic</strong> using public APIs (e.g., DEFRA, EPA factors) to proxy missing direct emissions data.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 3:</strong> Initial Baseline. Calculate current-state KPI benchmarks (MAPE, total CO₂, average lead time). Develop and validate <strong>Scope 3 proxy model</strong> accuracy.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 4:</strong> Data Validation & Feature Alignment. Finalize data pipelines and feature set (including weather/macro indicators). <strong>GO/NO-GO:</strong> 80% of required data features are clean, available, and mapped to emissions factors.</p>
+                    </div>
                 </div>
-                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 4-7: Develop and train the first version of the probabilistic demand model (TFT). Include emissions-related features. Build a baseline simulation model to benchmark current-state performance against.">
-                    <h3 class="font-bold text-xl text-indigo-600">Phase 2: 📈 Model Prototype & Baseline</h3>
-                    <p class="text-sm text-slate-500 mb-2">Weeks 4-7</p>
-                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Forecasting accuracy and optimization core. Deliverables: Probabilistic forecast service, initial trade-off simulator prototype.</p>
+
+                <div class="mb-12 ml-4 timeline-item">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 2: 📈 Model Prototype & Baseline Simulation (Weeks 5-8)</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 5-8</p>
+                    <div class="mt-2 text-slate-600 text-sm hidden details">
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 5:</strong> Model Architecture. Implement the base <strong>Temporal Fusion Transformer (TFT)</strong> architecture in the model registry (e.g., MLflow). Begin training with core demand features.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 6:</strong> Probabilistic Output. Fine-tune the model to output <strong>P10, P50, and P90 quantiles</strong>. Validate forecast accuracy using <strong>CRPS</strong> (Continuous Ranked Probability Score).</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 7:</strong> Decision Layer & Simulation MVP. Code the <strong>cost function</strong> (monetary + lost sales + monetized carbon). Build the <strong>Trade-off Simulation Engine</strong> backend to generate Pareto fronts.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 8:</strong> Model Evaluation. Test the emissions-aware reorder policy against the historical baseline. <strong>GO/NO-GO:</strong> TFT model achieves 15% better CRPS than the current forecasting method, and the simulation engine outputs a stable Pareto frontier.</p>
+                    </div>
                 </div>
-                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 8-10: Create the Minimum Viable Product (MVP) of the Virtual Twin, focusing on key supply chain nodes and routes. Implement disruption scenarios. Begin training the RL agent in the simulated environment.">
-                    <h3 class="font-bold text-xl text-indigo-600">Phase 3: 🌐 Twin MVP & RL Training</h3>
-                    <p class="text-sm text-slate-500 mb-2">Weeks 8-10</p>
-                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Visualization, scenario testing, and agent development. Deliverables: Interactive 3D twin conceptual model, initial RL policy set.</p>
+
+                <div class="mb-12 ml-4 timeline-item">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 3: 🌐 Virtual Twin MVP & RL Training (Weeks 9-12)</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 9-12</p>
+                    <div class="mt-2 text-slate-600 text-sm hidden details">
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 9:</strong> Virtual Twin Core. Develop the 3D-conceptual data model (nodes, links, assets). Implement the <strong>live signal ingestion</strong> pipeline (weather/port APIs) to update twin state.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 10:</strong> Disruption & Visualization. Build the **Disruption Generator** and **What-If API**. Integrate the Canvas visualization and disruption effect (as seen in the POC UI).</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 11:</strong> RL Environment. Encapsulate the Virtual Twin into the <strong>RL environment</strong>. Define State, Action, and the multi-objective Reward function with constraints.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 12:</strong> RL Agent Training. Initial **RL agent (e.g., PPO or DQN)** training in the simulated twin environment using curriculum learning. <strong>GO/NO-GO:</strong> Virtual Twin successfully ingests live signals and the RL agent achieves positive reward on simple routing tasks.</p>
+                    </div>
                 </div>
-                <div class="ml-4 timeline-item" data-details="Weeks 11-16: Integrate the forecasting model with the twin. Evaluate RL agent policies against baselines. Develop safety guardrails and explainability dashboards. Prepare final stakeholder demo, ROI/ESG impact report, and a detailed plan for scaling the solution.">
-                    <h3 class="font-bold text-xl text-indigo-600">Phase 4: ✅ Integration, Evaluation & Handoff</h3>
-                    <p class="text-sm text-slate-500 mb-2">Weeks 11-16</p>
-                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Business validation and governance. Deliverables: Final KPI dashboard, MLOps framework setup, safety protocols, executive summary.</p>
+
+                <div class="ml-4 timeline-item">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 4: ✅ Integration, Evaluation & Handoff (Weeks 13-16)</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 13-16</p>
+                    <div class="mt-2 text-slate-600 text-sm hidden details">
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 13:</strong> Policy Validation. Integrate the trained RL policy layer with the forecasting results. Run <strong>A/B simulation trials</strong> (RL policy vs. baseline policy) across 100 disruption scenarios.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 14:</strong> Safety & Explainability. Implement <strong>Constrained RL (CRL)</strong> or a safe policy fallback layer. Build a **Shapley value dashboard** for model explainability and human oversight.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 15:</strong> MLOps & Governance. Set up model monitoring for performance and **ESG metric drift**. Finalize documentation for governance and human-in-the-loop procedures.</p>
+                        <p class="mt-2 text-slate-600 text-sm"><strong>Week 16:</strong> Final Demo & Handoff. Stakeholder demonstration showcasing cost and carbon savings. Deliver final impact report and detailed scale-up plan. <strong>GO/NO-GO:</strong> Demonstrated RL policies show a 5% increase in reward (cost + emissions improvement) compared to baseline policies over the simulation period.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -382,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
             initTradeoffChart();
         }
         if (targetHash === '#twin') {
+            // Re-run setupTwinCanvas to draw paths based on current layout dimensions
             setupTwinCanvas();
         }
         window.scrollTo(0, 0); 
@@ -604,7 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     function setupTwinCanvas() {
         ctx = twinCanvas.getContext('2d');
-        window.removeEventListener('resize', drawPaths); // Prevent duplicate listeners
+        window.removeEventListener('resize', drawPaths); 
         window.addEventListener('resize', drawPaths);
         drawPaths(); 
     }
@@ -692,15 +724,56 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentHash === '#twin') {
         setupTwinCanvas();
     }
-    applyDisruption('none'); // Ensure initial state is clean
+    applyDisruption('none'); 
+
+    const roadmapDetails = {
+        'Phase 1: 📊 Foundation & Emissions Mapping (Weeks 1-4)': [
+            '<strong>Week 1:</strong> Data Ingestion Setup. Connect to ERP/TMS for historical demand, inventory, and logistics logs. Establish a <strong>Feature Store (e.g., Feast)</strong> schema for time-series data.',
+            '<strong>Week 2:</strong> Emissions Data Mapping. Ingest base carrier emissions factors (Scope 3, Category 4). Implement <strong>activity-based estimation logic</strong> using public APIs (e.g., DEFRA, EPA factors) to proxy missing direct emissions data.',
+            '<strong>Week 3:</strong> Initial Baseline. Calculate current-state KPI benchmarks (MAPE, total CO₂, average lead time). Develop and validate <strong>Scope 3 proxy model</strong> accuracy.',
+            '<strong>Week 4:</strong> Data Validation & Feature Alignment. Finalize data pipelines and feature set (including weather/macro indicators). <strong>GO/NO-GO:</strong> 80% of required data features are clean, available, and mapped to emissions factors.'
+        ],
+        'Phase 2: 📈 Model Prototype & Baseline Simulation (Weeks 5-8)': [
+            '<strong>Week 5:</strong> Model Architecture. Implement the base <strong>Temporal Fusion Transformer (TFT)</strong> architecture in the model registry (e.g., MLflow). Begin training with core demand features.',
+            '<strong>Week 6:</strong> Probabilistic Output. Fine-tune the model to output <strong>P10, P50, and P90 quantiles</strong>. Validate forecast accuracy using <strong>CRPS</strong> (Continuous Ranked Probability Score).',
+            '<strong>Week 7:</strong> Decision Layer & Simulation MVP. Code the <strong>cost function</strong> (monetary + lost sales + monetized carbon). Build the <strong>Trade-off Simulation Engine</strong> backend to generate Pareto fronts.',
+            '<strong>Week 8:</strong> Model Evaluation. Test the emissions-aware reorder policy against the historical baseline. <strong>GO/NO-GO:</strong> TFT model achieves 15% better CRPS than the current forecasting method, and the simulation engine outputs a stable Pareto frontier.'
+        ],
+        'Phase 3: 🌐 Virtual Twin MVP & RL Training (Weeks 9-12)': [
+            '<strong>Week 9:</strong> Virtual Twin Core. Develop the 3D-conceptual data model (nodes, links, assets). Implement the <strong>live signal ingestion</strong> pipeline (weather/port APIs) to update twin state.',
+            '<strong>Week 10:</strong> Disruption & Visualization. Build the **Disruption Generator** and **What-If API**. Integrate the Canvas visualization and disruption effect (as seen in the POC UI).',
+            '<strong>Week 11:</strong> RL Environment. Encapsulate the Virtual Twin into the <strong>RL environment</strong>. Define State, Action, and the multi-objective Reward function with constraints.',
+            '<strong>Week 12:</strong> RL Agent Training. Initial **RL agent (e.g., PPO or DQN)** training in the simulated twin environment using curriculum learning. <strong>GO/NO-GO:</strong> Virtual Twin successfully ingests live signals and the RL agent achieves positive reward on simple routing tasks.'
+        ],
+        'Phase 4: ✅ Integration, Evaluation & Handoff (Weeks 13-16)': [
+            '<strong>Week 13:</strong> Policy Validation. Integrate the trained RL policy layer with the forecasting results. Run <strong>A/B simulation trials</strong> (RL policy vs. baseline policy) across 100 disruption scenarios.',
+            '<strong>Week 14:</strong> Safety & Explainability. Implement <strong>Constrained RL (CRL)</strong> or a safe policy fallback layer. Build a **Shapley value dashboard** for model explainability and human oversight.',
+            '<strong>Week 15:</strong> MLOps & Governance. Set up model monitoring for performance and **ESG metric drift**. Finalize documentation for governance and human-in-the-loop procedures.',
+            '<strong>Week 16:</strong> Final Demo & Handoff. Stakeholder demonstration showcasing cost and carbon savings. Deliver final impact report and detailed scale-up plan. <strong>GO/NO-GO:</strong> Demonstrated RL policies show a 5% increase in reward (cost + emissions improvement) compared to baseline policies over the simulation period.'
+        ]
+    };
 
     const timelineItems = document.querySelectorAll('.timeline-item');
     timelineItems.forEach(item => {
+        const titleElement = item.querySelector('h3');
+        const detailsElement = item.querySelector('.details');
+        const titleText = titleElement.textContent;
+
+        if (roadmapDetails[titleText]) {
+             detailsElement.innerHTML = roadmapDetails[titleText].map(line => {
+                // Ensure bolding is correctly applied and format lines as paragraphs
+                let htmlLine = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                return `<p class="mt-2 text-slate-600 text-sm">${htmlLine}</p>`;
+            }).join('');
+        }
+        
+        // Add click listener for toggling visibility
         item.addEventListener('click', () => {
-            const details = item.querySelector('.details');
-            details.classList.toggle('hidden');
+            detailsElement.classList.toggle('hidden');
         });
     });
+    // Ensure all details start hidden
+    document.querySelectorAll('.timeline-item .details').forEach(d => d.classList.add('hidden'));
 
 });
 </script>
