@@ -1,597 +1,709 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
+    <!-- Chosen Palette: Tech Indigo & Cool Neutrals -->
+    <!-- Application Structure Plan: The application maintains its dashboard structure but with clearer visual segmentation. This design allows diverse stakeholders (technical, business, executive) to explore the complex POC blueprint non-linearly. The core structure features a sticky header for quick access to thematic areas: AI Forecasting, Trade-off Simulation, Virtual Twin, RL Optimization, Roadmap, and Governance. The non-linear flow is critical as it enables users to prioritize the complex components (Twin/RL) or the business outcomes (Forecasting/Trade-offs). -->
+    <!-- Visualization & Content Choices: The Pareto Frontier chart (Chart.js) is retained for visualizing multi-objective trade-offs, now with enhanced color coding. The Forecasting section incorporates a visual service level meter (HTML/CSS progress bar) for faster comprehension of the service level vs. inventory risk. The Virtual Twin now uses a <canvas> element (JS-driven) to draw accurate, responsive lines between nodes, correcting the previous positioning errors. Disruption coloring now applies to the dynamic canvas paths. All components use the Indigo palette for a cohesive, professional feel. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Supply Chain Forecasting POC: Interactive Proposal</title>
+    <title>ESG-Aware Demand Forecasting & Digital Twin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Cool Gray -->
-    <!-- Application Structure Plan: The application is structured as a single-page, thematic dashboard. This design moves beyond a linear document structure to group related concepts, enhancing usability for a diverse audience (technical & business). The flow is: 1. **Hero/Executive Summary**: Grabs attention with top-level objectives and a visual project flow. 2. **Navigation**: A sticky top-nav allows users to jump to themes: The full technical `Blueprint`, a `Model Deep Dive`, the `MLOps & Operations` stack, the `Business Case`/ROI, and the `Timeline`. 3. **Interactive Blueprint**: The core 10-point plan is presented as an interactive grid of cards, using progressive disclosure to prevent information overload. Users can explore high-level concepts and drill down for details. 4. **Dedicated Deep Dives**: Technically complex topics (Models, MLOps) get their own sections with specialized visualizations (radar charts, flow diagrams) for clarity. 5. **Interactive Business Case**: A crucial section with an interactive simulator directly translates model improvements into financial impact ($), making the value proposition tangible for business stakeholders. This structure facilitates a non-linear exploration, allowing users to focus on their area of interest while still understanding how all pieces connect. -->
-    <!-- Visualization & Content Choices: 
-        - **Project Flow Diagram (HTML/CSS)**: Goal: Explain process. Viz: A flexbox-based flow diagram. Interaction: Hover effects. Justification: Visually simplifies the end-to-end POC strategy.
-        - **POC Pillars (HTML/CSS Grid)**: Goal: Organize/Inform. Viz: Interactive cards. Interaction: Click-to-expand reveals detailed text. Justification: Manages cognitive load and encourages exploration of the dense plan.
-        - **Model Architecture Comparison (Chart.js Radar Chart)**: Goal: Compare. Viz: Radar chart on a canvas. Interaction: Tooltips on hover. Justification: Effectively compares multiple models across multiple criteria (scalability, explainability, etc.).
-        - **MLOps Stack (HTML/CSS Diagram)**: Goal: Explain process. Viz: A styled flexbox diagram. Interaction: None. Justification: Clearly illustrates the deployment pipeline architecture.
-        - **Inventory Simulator (Chart.js Bar Chart)**: Goal: Demonstrate Impact/Persuade. Viz: Bar chart on canvas. Interaction: A toggle switch updates chart data via JavaScript, showing financial impact. Justification: Provides a "wow" factor by making the business ROI tangible and interactive.
-        - **Project Timeline (HTML/CSS Gantt-style)**: Goal: Organize/Inform. Viz: A horizontal timeline using styled divs. Interaction: Hover tooltips. Justification: More intuitive and professional than a text list for project planning.
-        - **CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc; /* slate-50 */
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .nav-link {
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            padding-bottom: 0.5rem;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+        .content-section {
+            display: none;
+            padding-top: 2.5rem;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            transition: transform 0.2s;
         }
         .chart-container {
             position: relative;
             width: 100%;
-            max-width: 600px;
+            max-width: 700px;
             margin-left: auto;
             margin-right: auto;
-            height: 300px;
-            max-height: 400px;
+            height: 350px;
+            max-height: 450px;
         }
         @media (min-width: 768px) {
             .chart-container {
-                height: 350px;
+                height: 400px;
             }
         }
-        .section-title {
-            @apply text-3xl font-bold text-slate-800 mb-4 text-center;
+        .pseudo-code {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            padding: 1.25rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 0.875rem;
         }
-        .section-subtitle {
-            @apply text-lg text-slate-600 mb-12 text-center max-w-3xl mx-auto;
+        .timeline-item {
+            position: relative;
+            padding-left: 20px;
+            cursor: pointer;
         }
-        .card {
-            @apply bg-white rounded-lg shadow-md p-6 border border-slate-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 6px;
+            width: 16px;
+            height: 16px;
+            background-color: #4f46e5;
+            border-radius: 50%;
+            border: 4px solid #f8fafc;
+            transition: background-color 0.3s;
         }
-        .nav-link {
-            @apply text-slate-600 hover:text-sky-600 font-medium transition-colors duration-300;
+        .supply-chain-node {
+            border: 2px solid #334155;
+            background-color: #ffffff;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            position: absolute;
+            z-index: 10;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease-in-out;
         }
-        .modal-overlay {
-            @apply fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 transition-opacity duration-300;
+        .disrupted {
+            background-color: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: white !important;
+            animation: pulse 1s infinite;
         }
-        .modal-content {
-            @apply bg-white rounded-xl shadow-2xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto transform transition-transform duration-300 scale-95;
-        }
-        .toggle-switch {
-            @apply relative inline-block w-14 h-8;
-        }
-        .toggle-switch input {
-            @apply opacity-0 w-0 h-0;
-        }
-        .slider {
-            @apply absolute cursor-pointer top-0 left-0 right-0 bottom-0 bg-slate-300 rounded-full transition-all duration-300;
-        }
-        .slider:before {
-            @apply absolute content-[''] h-6 w-6 left-1 bottom-1 bg-white rounded-full transition-all duration-300;
-        }
-        input:checked + .slider {
-            @apply bg-sky-500;
-        }
-        input:checked + .slider:before {
-            transform: translateX(24px);
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
         }
     </style>
 </head>
-<body class="text-slate-700">
+<body class="antialiased">
 
-    <header id="header" class="bg-white/80 backdrop-blur-lg sticky top-0 z-40 border-b border-slate-200">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-slate-800">AI Forecasting POC</h1>
-            <div class="hidden md:flex space-x-8">
-                <a href="#hero" class="nav-link">Home</a>
-                <a href="#blueprint" class="nav-link">Blueprint</a>
-                <a href="#models" class="nav-link">Model Deep Dive</a>
-                <a href="#mlops" class="nav-link">MLOps</a>
-                <a href="#business-case" class="nav-link">Business Case</a>
-                <a href="#timeline" class="nav-link">Timeline</a>
+    <header class="bg-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-5">
+                <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">ESG-Aware Supply Chain POC</h1>
+                <nav class="hidden md:flex space-x-7 text-sm font-medium text-slate-600">
+                    <a href="#overview" class="nav-link active">Overview</a>
+                    <a href="#forecasting" class="nav-link">AI Forecasting</a>
+                    <a href="#tradeoffs" class="nav-link">Trade-off Engine</a>
+                    <a href="#twin" class="nav-link">Virtual Twin</a>
+                    <a href="#rl" class="nav-link">RL Optimizer</a>
+                    <a href="#roadmap" class="nav-link">Roadmap</a>
+                </nav>
             </div>
-            <div class="md:hidden">
-                <button id="mobile-menu-button" class="text-slate-800 focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
-                </button>
-            </div>
-        </nav>
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200">
-            <a href="#hero" class="block py-2 px-6 text-sm nav-link">Home</a>
-            <a href="#blueprint" class="block py-2 px-6 text-sm nav-link">Blueprint</a>
-            <a href="#models" class="block py-2 px-6 text-sm nav-link">Model Deep Dive</a>
-            <a href="#mlops" class="block py-2 px-6 text-sm nav-link">MLOps</a>
-            <a href="#business-case" class="block py-2 px-6 text-sm nav-link">Business Case</a>
-            <a href="#timeline" class="block py-2 px-6 text-sm nav-link">Timeline</a>
         </div>
     </header>
 
-    <main>
-        <section id="hero" class="py-20 bg-white">
-            <div class="container mx-auto px-6 text-center">
-                <h2 class="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 leading-tight">Revolutionize Supply Chain Forecasting with AI</h2>
-                <p class="text-lg text-slate-600 max-w-3xl mx-auto mb-12">An interactive proposal for a Proof-of-Concept to build a state-of-the-art, probabilistic forecasting engine that drives measurable business outcomes.</p>
-                
-                <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto mb-16">
-                    <div class="bg-sky-50 p-6 rounded-lg border border-sky-200">
-                        <h3 class="font-bold text-sky-800 text-xl mb-2">Reduce Stockouts</h3>
-                        <p class="text-sky-700">Target a significant reduction in stockout events by generating accurate, probabilistic demand forecasts.</p>
-                    </div>
-                    <div class="bg-teal-50 p-6 rounded-lg border border-teal-200">
-                        <h3 class="font-bold text-teal-800 text-xl mb-2">Improve Fill-Rate</h3>
-                        <p class="text-teal-700">Enhance customer satisfaction and service levels by ensuring product availability when and where it's needed.</p>
-                    </div>
-                    <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200">
-                        <h3 class="font-bold text-indigo-800 text-xl mb-2">Optimize Inventory</h3>
-                        <p class="text-indigo-700">Minimize holding costs and waste by moving from deterministic point forecasts to intelligent, risk-aware inventory policies.</p>
-                    </div>
-                </div>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
 
-                <h3 class="text-2xl font-bold text-slate-800 mb-8">End-to-End Project Flow</h3>
-                <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0 text-center">
-                    <div class="p-4 rounded-lg flex-1 group">
-                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">1</div>
-                        <p class="font-semibold">Data & Features</p>
-                    </div>
-                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
-                    <div class="p-4 rounded-lg flex-1 group">
-                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">2</div>
-                        <p class="font-semibold">AI Modeling</p>
-                    </div>
-                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
-                    <div class="p-4 rounded-lg flex-1 group">
-                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">3</div>
-                        <p class="font-semibold">Inventory Sim</p>
-                    </div>
-                    <div class="text-slate-300 text-2xl font-light hidden md:block">&#10230;</div>
-                    <div class="p-4 rounded-lg flex-1 group">
-                        <div class="bg-slate-200 text-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white">4</div>
-                        <p class="font-semibold">Business Impact</p>
-                    </div>
+        <section id="overview" class="content-section active text-center">
+            <h2 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Research-to-Execution Blueprint</h2>
+            <p class="mt-4 max-w-4xl mx-auto text-xl text-slate-600">A cutting-edge solution to link <strong>demand forecasting, emissions optimization, and a 3D virtual twin</strong> for resilient logistics.</p>
+            <div class="grid md:grid-cols-3 gap-8 mt-12">
+                <div class="card p-6 border-t-4 border-indigo-600">
+                    <p class="text-4xl mb-3">📈</p>
+                    <h3 class="font-bold text-lg text-slate-800">Probabilistic Forecasting</h3>
+                    <p class="mt-2 text-slate-600 text-sm">Quantile forecasts (P90) feed an optimization model that includes <strong>monetized carbon cost</strong> in its decision-making.</p>
+                </div>
+                <div class="card p-6 border-t-4 border-indigo-600">
+                    <p class="text-4xl mb-3">🌍</p>
+                    <h3 class="font-bold text-lg text-slate-800">Carbon-Cost-Time Frontier</h3>
+                    <p class="mt-2 text-slate-600 text-sm">Interactive simulation to map out Pareto-optimal solutions, making <strong>ESG trade-offs</strong> explicit and quantifiable.</p>
+                </div>
+                <div class="card p-6 border-t-4 border-indigo-600">
+                    <p class="text-4xl mb-3">⚙️</p>
+                    <h3 class="font-bold text-lg text-slate-800">Hyper-Automated Logistics</h3>
+                    <p class="mt-2 text-slate-600 text-sm">Reinforcement Learning agents optimize carrier selection and routing within the <strong>live Virtual Twin</strong> environment.</p>
                 </div>
             </div>
         </section>
 
-        <section id="blueprint" class="py-20">
-            <div class="container mx-auto px-6">
-                <h2 class="section-title">The POC Blueprint</h2>
-                <p class="section-subtitle">This plan is built on interconnected pillars, from decision-focused metrics to a production-ready MLOps stack. Explore each component to understand the technical depth and strategic vision of the project.</p>
+        <section id="forecasting" class="content-section">
+            <h2 class="text-3xl font-bold mb-8 text-slate-900">AI Forecasting with Emissions-Aware Optimization</h2>
+            <p class="mb-8 text-lg text-slate-600">This system uses <strong>Temporal Fusion Transformers (TFT)</strong> for granular demand prediction, providing a full probability distribution (quantiles) rather than a single point forecast. This allows the Decision Layer to set <strong>emissions-informed safety stock</strong> by balancing potential stockout costs against inventory carbon footprint.</p>
 
-                <div id="blueprint-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                </div>
-            </div>
-        </section>
-        
-        <section id="models" class="py-20 bg-white">
-            <div class="container mx-auto px-6">
-                <h2 class="section-title">Model Architecture Deep Dive</h2>
-                <p class="section-subtitle">We will move beyond traditional models to a probabilistic, hierarchical AI architecture. This approach generates full predictive distributions, not just single points, and ensures forecasts are consistent across all levels of the business.</p>
-
-                <div class="grid md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h3 class="text-xl font-bold text-slate-800 mb-4">Model Candidate Comparison</h3>
-                        <p class="text-slate-600 mb-6">The POC will evaluate several state-of-the-art models, benchmarking them on criteria crucial for supply chain applications. The ideal model must be probabilistic, handle hierarchies, scale efficiently, and solve the cold-start problem for new products.</p>
-                        <div class="chart-container">
-                            <canvas id="modelComparisonChart"></canvas>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-slate-800 mb-4">Hierarchical Reconciliation</h3>
-                        <p class="text-slate-600 mb-6">Individual SKU forecasts must add up to category, store, and regional totals. Our architecture will integrate methods like MinT to enforce this consistency, making forecasts operationally coherent and trustworthy for planning.</p>
-                        <div class="space-y-2 p-6 bg-slate-50 rounded-lg border border-slate-200">
-                            <div class="p-3 bg-red-100 border border-red-200 rounded text-center font-semibold text-red-800">Region</div>
-                            <div class="flex justify-center"><div class="w-px h-6 bg-slate-300"></div></div>
-                            <div class="flex justify-around">
-                                <div class="p-3 bg-blue-100 border border-blue-200 rounded text-center font-semibold text-blue-800">Store A</div>
-                                <div class="p-3 bg-blue-100 border border-blue-200 rounded text-center font-semibold text-blue-800">Store B</div>
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 card p-8">
+                    <h3 class="font-semibold text-xl mb-4 text-slate-800">Safety Stock & Reorder Point Calculation</h3>
+                    <p class="text-slate-600 mb-6 text-sm">Adjust the sliders to see how the desired service level (P-level) and the assigned cost of carbon influence the calculated inventory policy.</p>
+                    <div class="space-y-6">
+                        <div>
+                            <label for="serviceLevel" class="block text-sm font-medium text-slate-700">Desired Service Level (P-Level)</label>
+                            <select id="serviceLevel" class="mt-1 block w-full card px-3 py-2 text-base border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 rounded-lg">
+                                <option value="0.80">P80 (Cost-focused)</option>
+                                <option value="0.90" selected>P90 (Balanced Risk)</option>
+                                <option value="0.95">P95 (High Service)</option>
+                            </select>
+                            <div class="mt-3 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="serviceLevelBar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 90%;"></div>
                             </div>
-                            <div class="flex justify-around">
-                                <div class="w-px h-6 bg-slate-300"></div>
-                                <div class="w-px h-6 bg-slate-300"></div>
+                            <p class="text-xs text-slate-500 mt-1">Visualization of the risk coverage (higher coverage = more safety stock).</p>
+                        </div>
+                         <div>
+                            <label for="carbonCost" class="block text-sm font-medium text-slate-700">Carbon Cost per Ton CO₂e (€)</label>
+                             <input type="range" id="carbonCost" min="0" max="200" value="50" class="w-full h-2 bg-indigo-200 rounded-lg appearance-none cursor-pointer">
+                             <div class="flex justify-between text-sm mt-1">
+                                 <span class="text-slate-500">€0</span>
+                                 <span class="font-medium text-indigo-600" id="carbonCostValue">€50</span>
+                                 <span class="text-slate-500">€200</span>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-8 bg-indigo-50 border-t-4 border-indigo-600">
+                    <p class="text-sm font-semibold text-indigo-700 mb-2">OPTIMIZED DECISION</p>
+                    <h4 class="text-2xl font-extrabold text-indigo-800">Reorder Point</h4>
+                    <p class="text-5xl font-extrabold text-indigo-600 mt-2" id="reorderPoint">135 units</p>
+                    <p class="text-sm text-slate-600 mt-4">This value ensures a <strong>90% service level</strong>, balancing stockout probability against the increased inventory carrying cost and associated <strong>carbon footprint</strong> due to storage and potential obsolescence.</p>
+                    <p class="text-xs mt-3 text-slate-500" id="reorderPointExplanation">Based on P90 forecast of 120 units and safety stock of 15 units.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tradeoffs" class="content-section">
+            <h2 class="text-3xl font-bold mb-8 text-slate-900">Trade-off Simulation Engine: Cost-Time-Carbon Frontier</h2>
+            <p class="mb-8 text-lg text-slate-600">The simulation engine provides a <strong>Pareto-optimal set of solutions</strong> for logistics decisions. This chart visualizes the conflicting goals of minimizing cost vs. minimizing carbon. Hover over the points to see the associated lead time and select a business rule to highlight the optimal strategy.</p>
+            <div class="card p-8">
+                 <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-6">
+                    <h3 class="font-semibold text-xl text-slate-800 mb-4 md:mb-0">Strategy Pareto Frontier (Cost vs. Carbon)</h3>
+                    <div class="w-full md:w-auto">
+                        <fieldset>
+                            <legend class="sr-only">Business Rule Selection</legend>
+                            <div id="tradeoff-controls" class="inline-flex rounded-lg shadow-sm border border-slate-200 bg-slate-50 text-sm">
+                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-l-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                                    <input type="radio" name="business-rule" value="cost" class="hidden" checked> 💸 Lowest Cost
+                                </label>
+                                <label class="p-2 cursor-pointer transition-colors duration-200 has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                                    <input type="radio" name="business-rule" value="balanced" class="hidden"> ⚖️ Balanced
+                                </label>
+                                <label class="p-2 cursor-pointer transition-colors duration-200 rounded-r-lg has-[:checked]:bg-indigo-600 has-[:checked]:text-white">
+                                    <input type="radio" name="business-rule" value="carbon" class="hidden"> 🌿 Lowest Carbon
+                                </label>
                             </div>
-                            <div class="flex justify-around">
-                                <div class="p-3 bg-green-100 border border-green-200 rounded text-center font-semibold text-green-800">Category 1</div>
-                                <div class="p-3 bg-green-100 border border-green-200 rounded text-center font-semibold text-green-800">Category 2</div>
+                        </fieldset>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 items-center">
+                    <div class="md:col-span-2">
+                       <div class="chart-container">
+                            <canvas id="tradeoffChart"></canvas>
+                        </div>
+                    </div>
+                    <div id="tradeoffDetails" class="bg-indigo-50 p-6 rounded-lg border-l-4 border-indigo-600">
+                        <h4 class="font-bold text-lg text-indigo-800 mb-3">Selected Strategy</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <p class="font-medium text-slate-700">Strategy Name:</p>
+                                <p class="text-indigo-600 font-semibold" id="strategyName">Standard Road Freight</p>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="mlops" class="py-20">
-            <div class="container mx-auto px-6">
-                <h2 class="section-title">MLOps & Operational Blueprint</h2>
-                <p class="section-subtitle">A successful POC must be deployable, scalable, and maintainable. We will design a complete Model Operations stack to ensure reproducibility, continuous monitoring, and automated retraining from day one.</p>
-                
-                <div class="bg-white p-8 rounded-lg shadow-lg border border-slate-200">
-                    <div class="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 md:space-x-4">
-                        <div class="text-center p-4 flex-1">
-                            <div class="text-4xl text-sky-500 mb-2">&#9881;</div>
-                            <h4 class="font-bold text-slate-800">Feature Store</h4>
-                            <p class="text-sm text-slate-500">Centralized, versioned features for consistency between training and serving.</p>
-                        </div>
-                        <div class="text-2xl text-slate-300">&rarr;</div>
-                        <div class="text-center p-4 flex-1">
-                            <div class="text-4xl text-sky-500 mb-2">&#128230;</div>
-                            <h4 class="font-bold text-slate-800">Model Registry</h4>
-                            <p class="text-sm text-slate-500">Track experiments, manage model versions, and stage artifacts for deployment.</p>
-                        </div>
-                        <div class="text-2xl text-slate-300">&rarr;</div>
-                        <div class="text-center p-4 flex-1">
-                            <div class="text-4xl text-sky-500 mb-2">&#128640;</div>
-                            <h4 class="font-bold text-slate-800">CI/CD Automation</h4>
-                            <p class="text-sm text-slate-500">Automated pipelines for retraining, validation, and deployment with rollback.</p>
-                        </div>
-                         <div class="text-2xl text-slate-300">&rarr;</div>
-                        <div class="text-center p-4 flex-1">
-                            <div class="text-4xl text-sky-500 mb-2">&#128202;</div>
-                            <h4 class="font-bold text-slate-800">Monitoring</h4>
-                            <p class="text-sm text-slate-500">Continuous tracking of data drift, concept drift, and model performance decay.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="business-case" class="py-20 bg-white">
-            <div class="container mx-auto px-6">
-                <h2 class="section-title">The Business Case: From Metrics to ROI</h2>
-                <p class="section-subtitle">The ultimate measure of success is business impact. We will build a simplified inventory simulator to directly translate forecast accuracy improvements into dollar-value savings on holding costs and recovered lost sales.</p>
-                
-                <div class="card max-w-4xl mx-auto">
-                    <h3 class="text-xl font-bold text-center text-slate-800 mb-4">Interactive Inventory Cost Simulator</h3>
-                    <div class="flex items-center justify-center space-x-4 mb-8">
-                        <span class="font-medium text-slate-600">Baseline Forecast</span>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="forecast-toggle">
-                            <span class="slider"></span>
-                        </label>
-                        <span class="font-medium text-sky-600">AI Probabilistic Forecast</span>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="inventorySimChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="mt-16">
-                    <h3 class="text-2xl font-bold text-center text-slate-800 mb-8">Future Expansion Roadmap</h3>
-                    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto text-center">
-                        <div class="p-6">
-                            <div class="text-3xl mb-3">🎯</div>
-                            <h4 class="font-semibold text-lg text-slate-800">Dynamic Safety Stock</h4>
-                            <p class="text-slate-500">Move from static rules to AI-driven tuning of safety stock based on forecast uncertainty.</p>
-                        </div>
-                        <div class="p-6">
-                            <div class="text-3xl mb-3">💰</div>
-                            <h4 class="font-semibold text-lg text-slate-800">Intelligent Pricing</h4>
-                            <p class="text-slate-500">Integrate demand elasticity models to recommend optimal pricing and promotion strategies.</p>
-                        </div>
-                        <div class="p-6">
-                           <div class="text-3xl mb-3">🚚</div>
-                            <h4 class="font-semibold text-lg text-slate-800">Transport Optimization</h4>
-                            <p class="text-slate-500">Use forecasts to inform logistics, optimizing routes and load balancing in advance.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="timeline" class="py-20">
-            <div class="container mx-auto px-6">
-                <h2 class="section-title">Phased 12-Week Implementation Plan</h2>
-                <p class="section-subtitle">We propose an outcome-driven timeline with clear milestones and Go/No-Go gates to ensure the project stays on track and delivers value at each stage.</p>
-                
-                <div class="w-full overflow-x-auto">
-                    <div class="bg-white p-8 rounded-lg shadow-lg border border-slate-200 min-w-[800px]">
-                        <div class="relative">
-                            <div class="absolute top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 rounded-full"></div>
-                            <div class="relative flex justify-between">
-                                <div class="w-1/3 text-center">
-                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
-                                    <div class="mb-2 font-bold text-slate-800">Phase 1: Setup & Baseline</div>
-                                    <div class="text-sm text-slate-500">Weeks 1-4</div>
-                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Data Ingestion, Feature Store v1, Baseline Model Training (LightGBM, Prophet).</div>
-                                </div>
-                                <div class="w-1/3 text-center">
-                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
-                                    <div class="mb-2 font-bold text-slate-800">Phase 2: Advanced Modeling</div>
-                                    <div class="text-sm text-slate-500">Weeks 5-8</div>
-                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Probabilistic Model Dev, Hierarchical Reconciliation, MLOps Pipeline v1.</div>
-                                </div>
-                                <div class="w-1/3 text-center">
-                                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-sky-500 border-2 border-white ring-2 ring-sky-500"></div>
-                                    <div class="mb-2 font-bold text-slate-800">Phase 3: Simulation & Reporting</div>
-                                    <div class="text-sm text-slate-500">Weeks 9-12</div>
-                                    <div class="bg-sky-100 text-sky-800 text-xs p-3 rounded-lg mt-10 shadow">Inventory Simulator, Business Impact Analysis, Final Report & Demo.</div>
-                                </div>
+                            <div class="flex justify-between items-center border-t border-slate-200 pt-2">
+                                <p class="font-medium text-slate-700">Total Cost (M):</p>
+                                <p class="text-indigo-600 font-semibold" id="strategyCost">€1,200,000</p>
+                            </div>
+                             <div class="flex justify-between items-center border-t border-slate-200 pt-2">
+                                <p class="font-medium text-slate-700">Lead Time:</p>
+                                <p class="text-indigo-600 font-semibold" id="strategyTime">5 days</p>
+                            </div>
+                            <div class="flex justify-between items-center border-t border-slate-200 pt-2">
+                                <p class="font-medium text-slate-700">Carbon Footprint (tCO₂e):</p>
+                                <p class="text-indigo-600 font-semibold" id="strategyCarbon">85</p>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="twin" class="content-section">
+             <h2 class="text-3xl font-bold mb-8 text-slate-900">3D Virtual Twin: Real-time Disruption Simulation</h2>
+             <p class="mb-8 text-lg text-slate-600">The Virtual Twin links to <strong>live external data</strong> (weather, traffic, port status) and runs disruption scenarios to predict impacts. This 2D representation simulates a simple logistics flow, allowing you to trigger events and see the immediate visualization of stress and KPI degradation.</p>
+            <div class="card p-8">
+                 <div class="grid lg:grid-cols-4 gap-8">
+                     <div class="lg:col-span-1">
+                        <h3 class="font-semibold text-xl mb-4 text-slate-800">Scenario Controls</h3>
+                        <p class="text-slate-600 mb-6 text-sm">Select a scenario to visualize its immediate effect on the network and business metrics.</p>
+                        <div class="space-y-3" id="disruption-controls">
+                            <button data-scenario="none" class="w-full text-left font-medium bg-indigo-600 text-white p-3 rounded-lg shadow-md hover:bg-indigo-700 transition">✅ Clear Simulation</button>
+                            <button data-scenario="weather" class="w-full text-left font-medium bg-slate-100 p-3 rounded-lg hover:bg-slate-200 transition">⛈️ Extreme Weather</button>
+                            <button data-scenario="port" class="w-full text-left font-medium bg-slate-100 p-3 rounded-lg hover:bg-slate-200 transition">⚓ Port Congestion</button>
+                            <button data-scenario="supplier" class="w-full text-left font-medium bg-slate-100 p-3 rounded-lg hover:bg-slate-200 transition">🏭 Supplier Delay</button>
+                        </div>
+                         <div class="mt-8 bg-slate-50 p-5 rounded-lg border-l-4 border-slate-300">
+                             <h4 class="font-bold text-lg mb-3 flex items-center">Live KPI Impact <span class="ml-2 text-base text-red-600 font-extrabold hidden" id="disruption-alert">🚨 ALERT</span></h4>
+                             <div class="space-y-3 text-sm">
+                                 <p class="flex justify-between">Service Level (SLA): <span id="kpiSLA" class="font-bold text-green-600">98%</span></p>
+                                 <p class="flex justify-between">Total Emissions (tCO₂e): <span id="kpiEmissions" class="font-bold text-slate-800">450</span></p>
+                                 <p class="flex justify-between">On-Time Delivery (OTD): <span id="kpiOTD" class="font-bold text-green-600">95%</span></p>
+                             </div>
+                         </div>
+                     </div>
+                     <div id="twinContainer" class="lg:col-span-3 relative h-[400px] border border-slate-200 rounded-lg bg-white">
+                        <canvas id="twinCanvas" class="absolute inset-0 w-full h-full z-1"></canvas>
+                        
+                        <!-- Nodes remain and are given higher z-index -->
+                        <div id="node-factory-a" class="supply-chain-node" style="top: 15%; left: 10%;">🏭 Factory A</div>
+                        <div id="node-port-a" class="supply-chain-node" style="top: 45%; left: 35%;">⚓ Port A</div>
+                        <div id="node-warehouse-b" class="supply-chain-node" style="top: 15%; left: 65%;">📦 Warehouse B</div>
+                        <div id="node-hub-c" class="supply-chain-node" style="top: 75%; left: 50%;">🚚 Hub C</div>
+                        <div id="node-customer-d" class="supply-chain-node" style="top: 45%; left: 85%;">🏠 Customer D</div>
+                     </div>
+                 </div>
+            </div>
+        </section>
+
+        <section id="rl" class="content-section">
+            <h2 class="text-3xl font-bold mb-8 text-slate-900">Reinforcement Learning for Multi-Objective Optimization</h2>
+            <p class="mb-8 text-lg text-slate-600">RL agents learn optimal, non-linear policies for routing and carrier selection by training within the <strong>Virtual Twin simulator</strong>. The goal is to maximize a custom <strong>multi-objective reward function</strong> that rigorously penalizes both monetary cost and carbon emissions.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-8">
+                    <h3 class="font-semibold text-xl mb-4 text-slate-800">RL Formulation Components</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3 bg-slate-50 rounded-lg border-l-4 border-slate-200">
+                            <p class="font-mono text-slate-800 font-bold">State (S)</p>
+                            <p class="text-slate-600">Inventory levels, vehicle locations, live weather/traffic, current demand predictions.</p>
+                        </div>
+                         <div class="p-3 bg-slate-50 rounded-lg border-l-4 border-slate-200">
+                            <p class="font-mono text-slate-800 font-bold">Action (A)</p>
+                            <p class="text-slate-600">Carrier selection (low-carbon vs. high-speed), transport mode, rerouting decision, scheduling adjustment.</p>
+                        </div>
+                         <div class="p-3 bg-slate-50 rounded-lg border-l-4 border-slate-200">
+                            <p class="font-mono text-slate-800 font-bold">Constraints</p>
+                            <p class="text-slate-600">Hard limits on budget, mandatory regulatory compliance, and minimum service levels.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-8">
+                    <h3 class="font-semibold text-xl mb-4 text-slate-800">Multi-Objective Reward Function (Pseudocode)</h3>
+                    <div class="pseudo-code">
+                        function calculate_reward(state, action):
+                          # Monetary cost (negative)
+                          C_Monetary = -action.monetary_cost
+
+                          # Carbon cost (monetized emissions, negative)
+                          C_Carbon = -action.co2_emissions * CARBON_PRICE
+
+                          # Service level penalty (negative)
+                          P_Delay = -calculate_expected_delay(action)
+
+                          # Tunable weights for business priority
+                          w_cost = 0.5
+                          w_carbon = 0.3
+                          w_delay = 0.2
+
+                          total_reward = (w_cost * C_Monetary +
+                                          w_carbon * C_Carbon +
+                                          w_delay * P_Delay)
+
+                          # Large penalty for violating hard constraints (Safe RL)
+                          if violates_budget(action) or violates_regulation(action):
+                            total_reward -= 5000 
+                          
+                          return total_reward
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="content-section">
+            <h2 class="text-3xl font-bold mb-8 text-slate-900">Phased 16-Week POC Roadmap</h2>
+            <p class="mb-8 text-lg text-slate-600">An agile, four-phase plan to deliver a fully evaluated Proof of Concept. Click on the phase titles to expand the key activities and deliverables for each 4-week increment.</p>
+            <div class="relative pl-5 border-l-4 border-slate-200">
+                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 1-3: Establish data pipelines for internal (ERP, TMS) and external (weather, emissions factors) data. Perform initial data quality assessment and map emissions data to logistics activities.">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 1: 📊 Foundation & Emissions Mapping</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 1-3</p>
+                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Data readiness and Scope 3 proxy mapping. Deliverables: Consolidated feature store, initial emissions model (activity-based).</p>
+                </div>
+                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 4-7: Develop and train the first version of the probabilistic demand model (TFT). Include emissions-related features. Build a baseline simulation model to benchmark current-state performance against.">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 2: 📈 Model Prototype & Baseline</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 4-7</p>
+                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Forecasting accuracy and optimization core. Deliverables: Probabilistic forecast service, initial trade-off simulator prototype.</p>
+                </div>
+                <div class="mb-12 ml-4 timeline-item" data-details="Weeks 8-10: Create the Minimum Viable Product (MVP) of the Virtual Twin, focusing on key supply chain nodes and routes. Implement disruption scenarios. Begin training the RL agent in the simulated environment.">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 3: 🌐 Twin MVP & RL Training</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 8-10</p>
+                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Visualization, scenario testing, and agent development. Deliverables: Interactive 3D twin conceptual model, initial RL policy set.</p>
+                </div>
+                <div class="ml-4 timeline-item" data-details="Weeks 11-16: Integrate the forecasting model with the twin. Evaluate RL agent policies against baselines. Develop safety guardrails and explainability dashboards. Prepare final stakeholder demo, ROI/ESG impact report, and a detailed plan for scaling the solution.">
+                    <h3 class="font-bold text-xl text-indigo-600">Phase 4: ✅ Integration, Evaluation & Handoff</h3>
+                    <p class="text-sm text-slate-500 mb-2">Weeks 11-16</p>
+                    <p class="mt-2 text-slate-600 text-sm hidden details">**Focus:** Business validation and governance. Deliverables: Final KPI dashboard, MLOps framework setup, safety protocols, executive summary.</p>
                 </div>
             </div>
         </section>
     </main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const navLinks = document.querySelectorAll('.nav-link');
+    const contentSections = document.querySelectorAll('.content-section');
+    let tradeoffChart;
 
-    <footer class="bg-slate-800 text-slate-400 py-8">
-        <div class="container mx-auto px-6 text-center">
-            <p>&copy; 2025 AI Supply Chain Initiative. This is a conceptual proposal.</p>
-        </div>
-    </footer>
+    const navigateTo = (hash) => {
+        const targetHash = hash || '#overview';
+        const targetSection = document.querySelector(targetHash);
 
-    <div id="modal" class="modal-overlay hidden opacity-0">
-        <div class="modal-content scale-95">
-            <div class="flex justify-between items-start mb-4">
-                <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
-                <button id="modal-close" class="text-slate-500 hover:text-slate-800">&times;</button>
-            </div>
-            <div id="modal-body" class="prose max-w-none text-slate-600"></div>
-        </div>
-    </div>
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === targetHash);
+        });
+
+        contentSections.forEach(section => {
+            section.classList.toggle('active', section.id === targetSection.id);
+        });
+        
+        if (targetHash === '#tradeoffs' && !tradeoffChart) {
+            initTradeoffChart();
+        }
+        if (targetHash === '#twin') {
+            setupTwinCanvas();
+        }
+        window.scrollTo(0, 0); 
+    };
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetHash = e.currentTarget.getAttribute('href');
+            navigateTo(targetHash);
+            window.history.pushState(null, null, targetHash);
+        });
+    });
     
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const blueprintData = [
-                {
-                    title: "Decision-Focused Objectives",
-                    icon: "🎯",
-                    summary: "Define success beyond statistical metrics. Target business goals like reducing stockouts and improving fill-rates, measured in dollars.",
-                    details: `
-                        <h4>Key Metrics:</h4>
-                        <ul>
-                            <li><strong>Expected Lost Sales Cost:</strong> Quantifies the financial impact of stockouts.</li>
-                            <li><strong>Service-Level Weighted MAPE:</strong> Prioritizes accuracy for high-value items.</li>
-                            <li><strong>Prediction Interval Coverage Probability (PICP):</strong> Measures the reliability of uncertainty estimates.</li>
-                        </ul>
-                        <p>The primary goal is to link model performance directly to operational decisions and financial outcomes. Success is not a lower MAPE, but a quantifiable improvement in inventory efficiency and service level.</p>
-                    `
-                },
-                {
-                    title: "Advanced Data Strategy",
-                    icon: "📊",
-                    summary: "Build a robust data architecture using internal and external signals, with a Feature Store for real-time capabilities.",
-                    details: `
-                        <h4>Data Sources:</h4>
-                        <ul>
-                            <li><strong>Internal:</strong> Sales history, pricing, inventory levels, promotions.</li>
-                            <li><strong>External:</strong> Macroeconomic indicators, weather forecasts, social media sentiment, competitor data.</li>
-                        </ul>
-                        <h4>Feature Engineering:</h4>
-                        <p>A central Feature Store will manage engineered features like lags, rolling statistics, price elasticities, and real-time indices. This ensures consistency and supports both batch training and low-latency inference. We will also employ synthetic data generation and transfer learning to address the cold-start problem for new or sparse SKUs.</p>
-                    `
-                },
-                {
-                    title: "Rigorous Training & Validation",
-                    icon: "🧪",
-                    summary: "Simulate real-world conditions with rolling-origin cross-validation and benchmark against a suite of robust baseline models.",
-                    details: `
-                        <p>The training strategy is designed to produce a model that is robust and reliable in production. We will use a rolling-origin cross-validation setup, which retrains the model on expanding windows of historical data to simulate how it would perform over time.</p>
-                        <h4>Key Components:</h4>
-                        <ul>
-                            <li><strong>Cost-Sensitive Loss Functions:</strong> Train the model to understand the asymmetric costs of overstocking vs. understocking.</li>
-                            <li><strong>Baseline Suite:</strong> Benchmark against Naïve Seasonal, ARIMA, Prophet, and LightGBM to prove the value of the advanced AI model.</li>
-                        </ul>
-                    `
-                },
-                {
-                    title: "Leveraging Public Datasets",
-                    icon: "📚",
-                    summary: "Accelerate experimentation and ensure model generalizability by using well-known public datasets like M5 Walmart for initial development.",
-                    details: `
-                        <p>To de-risk the project and speed up development before accessing proprietary data, we will leverage large-scale, publicly available retail datasets. These datasets provide a complex, real-world environment for testing our hypotheses.</p>
-                        <h4>Examples:</h4>
-                        <ul>
-                            <li><strong>M5 Walmart Competition:</strong> Contains hierarchical sales data, prices, and calendar events. Ideal for testing hierarchical reconciliation.</li>
-                            <li><strong>Corporación Favorita Grocery:</strong> Features a large number of items and stores, perfect for stress-testing scalability.</li>
-                        </ul>
-                    `
-                },
-                {
-                    title: "Explainability & Monitoring",
-                    icon: "🔍",
-                    summary: "Build trust and ensure long-term stability with integrated explainability (SHAP) and continuous drift detection.",
-                    details: `
-                        <p>A 'black box' model is not acceptable for critical business decisions. We will integrate model explainability from the start to build trust with stakeholders.</p>
-                        <h4>Methods:</h4>
-                        <ul>
-                            <li><strong>SHAP or Integrated Gradients:</strong> Provide insights into which features (e.g., promotions, weather) are driving the forecasts.</li>
-                            <li><strong>Continuous Monitoring:</strong> Implement automated systems to detect data drift, concept drift, and performance decay, triggering alerts or retraining pipelines when necessary.</li>
-                        </ul>
-                    `
-                },
-                {
-                    title: "Prescriptive Expansion",
-                    icon: "🚀",
-                    summary: "Design a roadmap to evolve the system from predictive forecasting to prescriptive optimization, driving even greater business value.",
-                    details: `
-                        <p>The long-term vision is a closed-loop system that doesn't just predict the future but recommends optimal actions.</p>
-                        <h4>Future Capabilities:</h4>
-                        <ul>
-                            <li><strong>AI-Driven Dynamic Safety Stock:</strong> Automatically adjust inventory buffers based on forecast uncertainty and service level targets.</li>
-                            <li><strong>Intelligent Pricing & Promotions:</strong> Recommend pricing strategies to maximize revenue or margin.</li>
-                            <li><strong>Transport Optimization:</strong> Feed forecasts into logistics planning to optimize routes and schedules.</li>
-                        </ul>
-                    `
-                }
-            ];
+    window.addEventListener('popstate', () => {
+        navigateTo(window.location.hash);
+    });
 
-            const blueprintGrid = document.getElementById('blueprint-grid');
-            blueprintData.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'card cursor-pointer';
-                card.innerHTML = `
-                    <div class="text-4xl mb-4">${item.icon}</div>
-                    <h3 class="text-xl font-bold text-slate-800 mb-2">${item.title}</h3>
-                    <p class="text-slate-600">${item.summary}</p>
-                `;
-                card.addEventListener('click', () => showModal(item.title, item.details));
-                blueprintGrid.appendChild(card);
-            });
+    navigateTo(window.location.hash);
 
-            const modal = document.getElementById('modal');
-            const modalTitle = document.getElementById('modal-title');
-            const modalBody = document.getElementById('modal-body');
-            const modalClose = document.getElementById('modal-close');
-            
-            function showModal(title, details) {
-                modalTitle.textContent = title;
-                modalBody.innerHTML = details;
-                modal.classList.remove('hidden');
-                setTimeout(() => {
-                    modal.classList.remove('opacity-0');
-                    modal.querySelector('.modal-content').classList.remove('scale-95');
-                }, 10);
-            }
+    const safetyStockData = {
+        baseDemand: { '0.80': 110, '0.90': 120, '0.95': 125 },
+        baseSafetyStock: 10,
+    };
+    const serviceLevelSelect = document.getElementById('serviceLevel');
+    const carbonCostSlider = document.getElementById('carbonCost');
+    const carbonCostValue = document.getElementById('carbonCostValue');
+    const reorderPointEl = document.getElementById('reorderPoint');
+    const reorderPointExplEl = document.getElementById('reorderPointExplanation');
+    const serviceLevelBar = document.getElementById('serviceLevelBar');
 
-            function hideModal() {
-                modal.classList.add('opacity-0');
-                modal.querySelector('.modal-content').classList.add('scale-95');
-                setTimeout(() => modal.classList.add('hidden'), 300);
-            }
+    function updateSafetyStock() {
+        const serviceLevel = serviceLevelSelect.value;
+        const carbonCost = parseInt(carbonCostSlider.value);
+        
+        const demandForecast = safetyStockData.baseDemand[serviceLevel];
+        
+        const serviceFactor = parseFloat(serviceLevel) / 0.8; 
+        const carbonFactorInfluence = 1 - (carbonCost / 400); 
+        
+        let calculatedSafetyStock = Math.round(safetyStockData.baseSafetyStock * serviceFactor * carbonFactorInfluence);
+        if (calculatedSafetyStock < 0) calculatedSafetyStock = 0; 
+        
+        const totalReorder = demandForecast + calculatedSafetyStock;
 
-            modalClose.addEventListener('click', hideModal);
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    hideModal();
-                }
-            });
+        carbonCostValue.textContent = `€${carbonCost}`;
+        reorderPointEl.textContent = `${totalReorder} units`;
+        reorderPointExplEl.textContent = `Based on P${serviceLevel*100} forecast of ${demandForecast} units and safety stock of ${calculatedSafetyStock} units.`;
+        serviceLevelBar.style.width = `${serviceLevel * 100}%`;
+    }
+    
+    serviceLevelSelect.addEventListener('change', updateSafetyStock);
+    carbonCostSlider.addEventListener('input', updateSafetyStock);
+    updateSafetyStock();
 
-            const wrapLabel = (label, maxWidth) => {
-                const words = label.split(' ');
-                let lines = [];
-                let currentLine = words[0];
+    const tradeoffData = {
+        strategies: [
+            { name: 'Air Freight Express', cost: 1.8, carbon: 150, time: 2, isPareto: true, category: 'Expedited' },
+            { name: 'Standard Air Freight', cost: 1.5, carbon: 120, time: 4, isPareto: false, category: 'Expedited' },
+            { name: 'Expedited Road', cost: 1.3, carbon: 95, time: 4, isPareto: true, category: 'Balanced' },
+            { name: 'Standard Road Freight', cost: 1.2, carbon: 85, time: 5, isPareto: true, category: 'Balanced' },
+            { name: 'Intermodal Rail', cost: 1.0, carbon: 40, time: 8, isPareto: true, category: 'Low Carbon' },
+            { name: 'Sea Freight', cost: 0.8, carbon: 25, time: 20, isPareto: true, category: 'Low Carbon' },
+        ],
+        rules: {
+            cost: 'Sea Freight',
+            balanced: 'Expedited Road',
+            carbon: 'Sea Freight',
+        }
+    };
+    
+    function updateTradeoffDetails(strategyName) {
+        const strategy = tradeoffData.strategies.find(s => s.name === strategyName);
+        if (strategy) {
+            document.getElementById('strategyName').textContent = strategy.name;
+            document.getElementById('strategyCost').textContent = `€${strategy.cost.toFixed(2)}M`;
+            document.getElementById('strategyTime').textContent = `${strategy.time} days`;
+            document.getElementById('strategyCarbon').textContent = `${strategy.carbon} tCO₂e`;
+        }
+    }
+    
+    function updateTradeoffChart(selectedRule) {
+        const selectedStrategyName = tradeoffData.rules[selectedRule];
+        updateTradeoffDetails(selectedStrategyName);
+        
+        tradeoffChart.data.datasets[0].pointBackgroundColor = tradeoffChart.data.datasets[0].data.map(point => {
+            return point.name === selectedStrategyName ? '#ef4444' : '#4f46e5';
+        });
+        tradeoffChart.data.datasets[0].pointBorderColor = tradeoffChart.data.datasets[0].data.map(point => {
+            return point.name === selectedStrategyName ? '#b91c1c' : '#4f46e5';
+        });
+        tradeoffChart.data.datasets[0].pointRadius = tradeoffChart.data.datasets[0].data.map(point => {
+            return point.name === selectedStrategyName ? 9 : 6;
+        });
+        tradeoffChart.update();
+    }
+    
+    function initTradeoffChart() {
+        const ctx = document.getElementById('tradeoffChart').getContext('2d');
+        const chartData = tradeoffData.strategies.map(s => ({
+            x: s.carbon,
+            y: s.cost,
+            name: s.name,
+            time: s.time,
+            isPareto: s.isPareto
+        }));
 
-                for (let i = 1; i < words.length; i++) {
-                    if (currentLine.length + words[i].length + 1 < maxWidth) {
-                        currentLine += ' ' + words[i];
-                    } else {
-                        lines.push(currentLine);
-                        currentLine = words[i];
+        tradeoffChart = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Logistics Strategies',
+                    data: chartData,
+                    backgroundColor: '#4f46e5',
+                    borderColor: '#4f46e5',
+                    pointRadius: 6,
+                    pointHoverRadius: 10,
+                    pointStyle: 'circle' 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Carbon Footprint (tCO₂e)' },
+                        grid: { color: '#e5e7eb' }
+                    },
+                    y: {
+                        title: { display: true, text: 'Total Cost (€M)' },
+                        beginAtZero: false,
+                        grid: { color: '#e5e7eb' }
                     }
-                }
-                lines.push(currentLine);
-                return lines;
-            };
-
-            const modelCompCtx = document.getElementById('modelComparisonChart').getContext('2d');
-            new Chart(modelCompCtx, {
-                type: 'radar',
-                data: {
-                    labels: ['Probabilistic', 'Hierarchical', 'Scalability', 'Explainability', 'Cold-Start'],
-                    datasets: [{
-                        label: 'Global Transformer',
-                        data: [5, 5, 4, 3, 5],
-                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                        borderColor: 'rgba(56, 189, 248, 1)',
-                        pointBackgroundColor: 'rgba(56, 189, 248, 1)',
-                    }, {
-                        label: 'DeepAR / DeepState',
-                        data: [5, 4, 4, 2, 4],
-                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
-                        borderColor: 'rgba(34, 197, 94, 1)',
-                        pointBackgroundColor: 'rgba(34, 197, 94, 1)',
-                    }, {
-                        label: 'LightGBM (Baseline)',
-                        data: [2, 1, 5, 5, 2],
-                        backgroundColor: 'rgba(249, 115, 22, 0.2)',
-                        borderColor: 'rgba(249, 115, 22, 1)',
-                        pointBackgroundColor: 'rgba(249, 115, 22, 1)',
-                    }]
                 },
-                options: {
-                    maintainAspectRatio: false,
-                    scales: {
-                        r: {
-                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
-                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
-                            pointLabels: { font: { size: 12 } },
-                            ticks: {
-                                backdropColor: 'rgba(255, 255, 255, 0.75)',
-                                stepSize: 1
-                            },
-                            suggestedMin: 0,
-                            suggestedMax: 5
-                        }
-                    },
-                    plugins: { legend: { position: 'top' } }
-                }
-            });
-
-            const simData = {
-                baseline: {
-                    labels: ['Holding Cost', 'Stockout Cost (Lost Sales)'],
-                    values: [120, 180]
-                },
-                ai: {
-                    labels: ['Holding Cost', 'Stockout Cost (Lost Sales)'],
-                    values: [90, 40]
-                }
-            };
-
-            const inventorySimCtx = document.getElementById('inventorySimChart').getContext('2d');
-            const inventorySimChart = new Chart(inventorySimCtx, {
-                type: 'bar',
-                data: {
-                    labels: simData.baseline.labels.map(l => wrapLabel(l, 16)),
-                    datasets: [{
-                        label: 'Inventory Costs ($K)',
-                        data: simData.baseline.values,
-                        backgroundColor: ['rgba(107, 114, 128, 0.6)', 'rgba(239, 68, 68, 0.6)'],
-                        borderColor: ['rgba(107, 114, 128, 1)', 'rgba(239, 68, 68, 1)'],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    indexAxis: 'y',
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            grid: {
-                                display: false
-                            },
-                            title: {
-                                display: true,
-                                text: 'Cost in Thousands ($)'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: $${context.raw}K`;
-                                }
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (context) => context[0].raw.name,
+                            label: function(context) {
+                                const dataPoint = context.raw;
+                                return [`Cost: €${dataPoint.y}M`, `Carbon: ${dataPoint.x} tCO₂e`, `Time: ${dataPoint.time} days`];
                             }
                         }
                     }
                 }
-            });
+            }
+        });
 
-            document.getElementById('forecast-toggle').addEventListener('change', function(e) {
-                const isAI = e.target.checked;
-                const newData = isAI ? simData.ai.values : simData.baseline.values;
-                const newBgColors = isAI ? ['rgba(14, 165, 233, 0.6)', 'rgba(239, 68, 68, 0.3)'] : ['rgba(107, 114, 128, 0.6)', 'rgba(239, 68, 68, 0.6)'];
-                const newBorderColors = isAI ? ['rgba(14, 165, 233, 1)', 'rgba(239, 68, 68, 0.5)'] : ['rgba(107, 114, 128, 1)', 'rgba(239, 68, 68, 1)'];
-                
-                inventorySimChart.data.datasets[0].data = newData;
-                inventorySimChart.data.datasets[0].backgroundColor = newBgColors;
-                inventorySimChart.data.datasets[0].borderColor = newBorderColors;
-                inventorySimChart.update();
-            });
-
-            const mobileMenuButton = document.getElementById('mobile-menu-button');
-            const mobileMenu = document.getElementById('mobile-menu');
-            mobileMenuButton.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
-            });
-            
-            document.querySelectorAll('#mobile-menu a').forEach(link => {
-                link.addEventListener('click', () => {
-                    mobileMenu.classList.add('hidden');
-                });
+        document.querySelectorAll('input[name="business-rule"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                updateTradeoffChart(e.target.value);
             });
         });
-    </script>
+        updateTradeoffChart('cost'); 
+    }
+
+    const disruptionControls = document.getElementById('disruption-controls');
+    const kpiSLA = document.getElementById('kpiSLA');
+    const kpiEmissions = document.getElementById('kpiEmissions');
+    const kpiOTD = document.getElementById('kpiOTD');
+    const disruptionAlert = document.getElementById('disruption-alert');
+    const nodes = document.querySelectorAll('.supply-chain-node');
+    
+    // Virtual Twin Canvas Logic
+    const twinCanvas = document.getElementById('twinCanvas');
+    let ctx;
+    
+    // Defines the connections and their visual IDs for disruption targeting
+    const paths = [
+        { from: 'node-factory-a', to: 'node-port-a', id: 'path-0' },
+        { from: 'node-factory-a', to: 'node-warehouse-b', id: 'path-1' },
+        { from: 'node-port-a', to: 'node-hub-c', id: 'path-2' },
+        { from: 'node-warehouse-b', to: 'node-hub-c', id: 'path-3' },
+        { from: 'node-hub-c', to: 'node-customer-d', id: 'path-4' },
+    ];
+    
+    let disruptedPaths = [];
+
+    function getCenter(element) {
+        const rect = element.getBoundingClientRect();
+        const parentRect = twinCanvas.parentElement.getBoundingClientRect();
+        return {
+            x: rect.left + rect.width / 2 - parentRect.left,
+            y: rect.top + rect.height / 2 - parentRect.top
+        };
+    }
+    
+    function drawPaths() {
+        if (!ctx) return;
+        const container = twinCanvas.parentElement;
+        twinCanvas.width = container.clientWidth;
+        twinCanvas.height = container.clientHeight;
+        
+        ctx.clearRect(0, 0, twinCanvas.width, twinCanvas.height);
+        
+        paths.forEach(path => {
+            const startNode = document.getElementById(path.from);
+            const endNode = document.getElementById(path.to);
+
+            if (!startNode || !endNode) return;
+
+            const start = getCenter(startNode);
+            const end = getCenter(endNode);
+
+            ctx.beginPath();
+            ctx.moveTo(start.x, start.y);
+            
+            // Simplified routing for visualization: straight line
+            ctx.lineTo(end.x, end.y);
+            
+            // Set line style based on disruption state
+            const isDisrupted = disruptedPaths.includes(path.id);
+            ctx.strokeStyle = isDisrupted ? '#dc2626' : '#94a3b8';
+            ctx.lineWidth = isDisrupted ? 4 : 3;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        });
+    }
+    
+    function setupTwinCanvas() {
+        ctx = twinCanvas.getContext('2d');
+        window.removeEventListener('resize', drawPaths); // Prevent duplicate listeners
+        window.addEventListener('resize', drawPaths);
+        drawPaths(); 
+    }
+
+    const initialKPIs = { sla: '98%', emissions: '450', otd: '95%' };
+    const disruptionScenarios = {
+        weather: { 
+            sla: '92%', emissions: '510', otd: '85%', 
+            disruptedNodes: ['node-factory-a', 'node-port-a'], 
+            disruptedPaths: ['path-0', 'path-2']
+        },
+        port: { 
+            sla: '88%', emissions: '480', otd: '80%', 
+            disruptedNodes: ['node-port-a', 'node-hub-c'], 
+            disruptedPaths: ['path-0', 'path-2']
+        },
+        supplier: { 
+            sla: '95%', emissions: '460', otd: '90%', 
+            disruptedNodes: ['node-factory-a'], 
+            disruptedPaths: ['path-1', 'path-0']
+        },
+    };
+    
+    function setKpiColor(element, value, threshold) {
+        element.className = 'font-bold';
+        if (parseFloat(value) > threshold) {
+            element.classList.add('text-green-600');
+        } else if (parseFloat(value) > (threshold - 5)) {
+            element.classList.add('text-amber-500');
+        } else {
+            element.classList.add('text-red-600');
+        }
+    }
+
+    function applyDisruption(scenario) {
+        nodes.forEach(n => n.classList.remove('disrupted'));
+        disruptedPaths = []; 
+        disruptionAlert.classList.add('hidden');
+        
+        disruptionControls.querySelectorAll('button').forEach(btn => {
+            btn.classList.remove('bg-indigo-600', 'text-white');
+            btn.classList.add('bg-slate-100');
+        });
+
+        if (scenario === 'none') {
+            kpiSLA.textContent = initialKPIs.sla;
+            kpiEmissions.textContent = initialKPIs.emissions;
+            kpiOTD.textContent = initialKPIs.otd;
+            setKpiColor(kpiSLA, 98, 95);
+            setKpiColor(kpiOTD, 95, 90);
+            drawPaths();
+            document.querySelector('button[data-scenario="none"]').classList.add('bg-indigo-600', 'text-white');
+            return;
+        }
+        
+        const s = disruptionScenarios[scenario];
+        kpiSLA.textContent = s.sla;
+        kpiEmissions.textContent = s.emissions;
+        kpiOTD.textContent = s.otd;
+        
+        setKpiColor(kpiSLA, parseFloat(s.sla), 95);
+        setKpiColor(kpiOTD, parseFloat(s.otd), 90);
+        
+        disruptionAlert.classList.remove('hidden');
+
+        s.disruptedNodes.forEach(id => {
+            document.getElementById(id)?.classList.add('disrupted');
+        });
+
+        disruptedPaths = s.disruptedPaths;
+        drawPaths();
+
+        document.querySelector(`button[data-scenario="${scenario}"]`).classList.add('bg-indigo-600', 'text-white');
+    }
+
+    disruptionControls.addEventListener('click', (e) => {
+        if (e.target.closest('button')) {
+            const scenario = e.target.closest('button').dataset.scenario;
+            applyDisruption(scenario);
+        }
+    });
+    
+    // Initial draw and setup
+    const currentHash = window.location.hash || '#overview';
+    if (currentHash === '#twin') {
+        setupTwinCanvas();
+    }
+    applyDisruption('none'); // Ensure initial state is clean
+
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    timelineItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const details = item.querySelector('.details');
+            details.classList.toggle('hidden');
+        });
+    });
+
+});
+</script>
 </body>
 </html>
+
