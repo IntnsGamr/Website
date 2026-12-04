@@ -1,0 +1,712 @@
+https://claude.ai/artifact/MCVbMsvG1QE63crZYBozVs#823c2b86-7851
+
+Embedded Systems Lab Exam: Study Guide (NUC140)
+4 Dec 2026 · @namith
+
+Game plan (read this first)
+You need 18 programs: 11 assembly (1–7, 9, plus copy with 25%, 50% and 75% overlap) and 7 C interfacing (10–13, 16–18). Case (8) and both ADC programs (14, 15) are skipped. Most of the code repeats one template, so learn the template, then only the few lines that change in each program.
+Programs in the same box share one pattern. Learn the pattern once, then only the lines that change.
+Suggested 2 hours:
+1.  20 min: assembly template and the flags (next section).
+2.  35 min: the assembly programs. Trace each one by hand and know its final register values.
+3.  35 min: the interfacing template and the driver functions, then each program.
+4.  20 min: viva questions at the end.
+5.  10 min: rewrite the two templates from memory once.
+The manual has a few bugs (marked Watch out below). If an examiner asks about them, explaining the bug and the fix earns marks.
+Keil steps: assembly programs (run in the simulator)
+1.  Project → New µVision Project → save → select the Nuvoton NUC140 device.
+2.  File → New, paste the code, save it as pgm.asm (or .s).
+3.  Right-click Source Group 1 → Add Files: core_cm0.c, system_NUC1xx.c and your .asm file.
+4.  Project → Options for Target → C/C++ → Include Paths: add the CMSIS core support folder, the Nuvoton NUC1xx device support folder and NuvotonPlatform_Keil/Include.
+5.  Options for Target → Debug → Use Simulator.
+6.  Build (F7) → Debug → Start/Stop Debug Session (Ctrl+F5).
+7.  Step with F11 (or run with F5) and watch the Registers window (r0–r12, xPSR flags). For memory programs, open View → Memory Window and type 0x20000000.
+Keil steps: interfacing programs (run on the board)
+1.  Project → New µVision Project → choose the NUC140 device (Nuvoton) → OK → Yes → Yes.
+2.  File → New, paste the code, save it with a .c extension.
+3.  Add files to Source Group: CMSIS core_cm0.c (core support), system_NUC1xx.c (device support), and the drivers DrvGPIO.c, DrvSYS.c, DrvUART.c from NuvotonPlatform_Keil/Src/Driver, plus your program. For the LCD, seven-segment and keypad programs, also add LCD_Driver.c, Seven_Segment.c and scankey.c.
+4.  Options for Target → C/C++ → Include Paths: CMSIS core support, device support, NuvotonPlatform_Keil/Include, Include/Driver, Include/NUC1xx-LB_002.
+5.  Build (F7), download to the board (F8 / Flash → Download), then press reset on the board.
+Assembly basics
+Every assembly program uses the same frame. Only the lines between __main and stop change.
+        PRESERVE8
+        THUMB
+        AREA |.text|, CODE, READONLY
+        EXPORT __main
+__main
+        ; ---- your code here ----
+stop    B stop
+        END
+Line
+What it means
+PRESERVE8
+Tells the linker this code keeps the stack 8-byte aligned.
+THUMB
+Use the Thumb instruction set. Cortex-M runs only Thumb (16/32-bit) instructions.
+AREA |.text|, CODE, READONLY
+Starts a code section named .text that goes into flash (read-only).
+EXPORT __main
+Makes the label __main visible to the startup file, which jumps to it after reset.
+__main
+Label where the program starts. Labels start in column 1; instructions are indented.
+stop B stop
+Infinite loop. It stops the CPU running into random memory after your code ends.
+END
+End of the source file for the assembler.
+Instructions you will see
+Instruction
+Does
+Example
+LDR rX,=value
+Pseudo-instruction: load any 32-bit constant (assembler puts it in a literal pool)
+LDR r0,=0xffffffff
+MOVS rX,#imm
+Move a small constant (0–255 only) and update flags
+MOVS r2,#10
+ADDS / ADCS
+Add / add with carry (adds C flag too)
+ADCS r1,r1,r4
+SUBS / SBCS
+Subtract / subtract with carry (borrow)
+SBCS r1,r1,r3
+MULS
+32-bit multiply (low 32 bits kept)
+MULS r0,r1,r0
+CMP a,b
+Computes a − b, sets flags, keeps no result
+CMP r0,#0
+LSLS rd,rm,#n
+Logical shift left by n. The last bit shifted out goes into C
+LSLS r0,r0,#8
+BICS rd,rd,rm
+Bit clear: rd = rd AND (NOT rm)
+BICS r1,r1,r2
+LDRB / STRB
+Load / store one byte from/to memory
+LDRB r3,[r0]
+B / BEQ / BNE / BHI
+Branch always / if Z=1 / if Z=0 / if unsigned higher
+BNE loop
+The S suffix (ADDS, SUBS, MOVS…) means “update the flags”. Without the S the flags are unchanged.
+The four flags (in xPSR)
+• N (negative): bit 31 of the result is 1.
+• Z (zero): the result is 0. BEQ jumps when Z=1, BNE when Z=0.
+• C (carry): unsigned overflow on add. On subtract, ARM sets C=1 when there is NO borrow (opposite of 8051/x86). The last bit shifted out by LSLS also lands here.
+• V (overflow): signed overflow.
+Programs 1–2: 64-bit add and subtract
+A register holds 32 bits, so a 64-bit number uses two registers: one for the low half, one for the high half. Do the low halves first with flags on (ADDS/SUBS). Then do the high halves with the carry included (ADCS/SBCS).
+It works like column addition on paper. The low word goes first, and its carry is added into the high word. Subtraction is the same, with a borrow instead of a carry.
+Program 1: add two 64-bit numbers
+Aim: add two 64-bit numbers on a 32-bit CPU.
+Algorithm:
+1.  Load A into r1:r0 (high:low) and B into r4:r3.
+2.  Add the low words with ADDS. Any overflow sets the carry flag C.
+3.  Add the high words with ADCS, which also adds C.
+4.  The 64-bit answer is in r1:r0.
+__main
+        LDR r0,=0xffffffff   ; A low
+        LDR r1,=0x00000000   ; A high
+        LDR r3,=0x00000033   ; B low
+        LDR r4,=0x00000001   ; B high
+        ADDS r0,r0,r3        ; low = A low + B low, sets C
+        ADCS r1,r1,r4        ; high = A high + B high + C
+stop    B stop
+Trace: A = 0x00000000_FFFFFFFF, B = 0x00000001_00000033.
+• ADDS: 0xFFFFFFFF + 0x33 = 0x1_00000032. So r0 = 0x00000032 and C = 1 (overflow out of 32 bits).
+• ADCS: 0 + 1 + C(1) = 2. So r1 = 0x00000002.
+• Answer (r1:r0) = 0x00000002_00000032.
+Show the examiner: in the Registers window, step with F11. Right after ADDS, point to C = 1 in xPSR. At the end, r0 = 0x00000032 and r1 = 0x00000002.
+If they change the numbers: try A = 0x00000001_80000000 and B = 0x00000002_80000000. The low words give 0x1_00000000, so r0 = 0x00000000 and C = 1. The high words give 1 + 2 + 1 = 4. Answer: r1:r0 = 0x00000004_00000000.
+Program 2: subtract two 64-bit numbers
+Aim: subtract one 64-bit number from another.
+Algorithm:
+1.  Load A into r1:r0 and B into r3:r2.
+2.  Subtract the low words with SUBS. C = 0 if a borrow was needed.
+3.  Subtract the high words with SBCS, which also takes away the borrow.
+4.  The answer is in r1:r0.
+__main
+        LDR r0,=0x10000001   ; A low
+        LDR r1,=0x00000000   ; A high
+        LDR r2,=0x00000003   ; B low
+        LDR r3,=0x00000000   ; B high
+        SUBS r0,r0,r2        ; low = A low - B low, sets C
+        SBCS r1,r1,r3        ; high = A high - B high - (NOT C)
+stop    B stop
+Trace:
+• SUBS: 0x10000001 − 3 = 0x0FFFFFFE. No borrow, so C = 1. r0 = 0x0FFFFFFE.
+• SBCS: 0 − 0 − (1 − C) = 0. r1 = 0x00000000.
+• Answer (r1:r0) = 0x00000000_0FFFFFFE.
+Remember: SBCS subtracts NOT C. C = 1 means no borrow, so nothing extra is taken away. To show a borrow, try A low = 0x00000001, B low = 0x00000003: SUBS gives 0xFFFFFFFE with C = 0, and SBCS takes 1 from the high word.
+Show the examiner: after SUBS, C = 1 (no borrow). At the end, r0 = 0x0FFFFFFE and r1 = 0x00000000.
+If they change the numbers (with a borrow): A = 0x00000005_00000001, B = 0x00000001_00000003. Low: 1 − 3 = 0xFFFFFFFE with C = 0. High: 5 − 1 − 1 = 3. Answer: r1:r0 = 0x00000003_FFFFFFFE.
+Programs 3–5: multiply, extract bits, clear bits
+Program 3 multiplies by repeated addition, not with MUL. Programs 4 and 5 both have bugs where the code does not match the title. Learn what the code really does and the one-line fix.
+Program 3: multiply two numbers (8 × 9)
+Aim: multiply 8 × 9 by adding 9 to itself 8 times.
+Algorithm:
+1.  r0 = counter (8), r1 = number (9), r2 = result (0).
+2.  If the counter is 0, stop.
+3.  Add the number to the result, take 1 off the counter, go back to step 2.
+__main
+        LDR r0,=0x00000008   ; counter (how many times to add)
+        LDR r1,=0x00000009   ; number to add
+        LDR r2,=0x00000000   ; result = 0
+loop1   CMP r0,#0            ; counter finished?
+        BEQ stop             ; yes -> done
+        ADDS r2,r2,r1        ; result += 9
+        SUBS r0,r0,#1        ; counter--
+        B loop1
+stop    B stop
+Result: the loop runs 8 times, so r2 = 9 × 8 = 72 = 0x48 and r0 = 0.
+Show the examiner: Keil shows registers in hex, so r2 = 0x48, which is 72 in decimal. Say both.
+If they change the numbers: 5 × 7 gives r2 = 0x23 (35). A counter of 0 gives 0 at once, because the CMP/BEQ check comes before the first add. If they ask for the one-instruction way: MULS r1,r0,r1 (r1 = r0 × r1).
+Program 4: extract the status of bits 24 and 25
+Aim: find whether bits 24 and 25 of a number are 0 or 1.
+Algorithm:
+1.  Shift the number left so the wanted bit is the last one to fall out. It lands in C.
+2.  Copy C into a cleared register with ADCS rX,rX,rX (0 + 0 + C).
+3.  Shift once more for the next bit and copy C again.
+__main
+        LDR r0,=0xAB567832
+        LDR r1,=0x00000000
+        LDR r2,=0x00000000
+        LSLS r0,r0,#8        ; last bit shifted out (bit 24) -> C
+        ADCS r1,r1,r1        ; r1 = 0 + 0 + C = bit 24
+        LSLS r0,r0,#1        ; next bit out -> C
+        ADCS r2,r2,r2        ; r2 = C
+stop    B stop
+The trick: LSLS by n puts bit (32 − n) of the original into C. ADCS r1,r1,r1 with r1 = 0 gives 0 + 0 + C, so it copies C into r1.
+0xAB567832 in binary: 1010 1011 0101 0110 0111 1000 0011 0010. Bit 25 = 1, bit 24 = 1, bit 23 = 0.
+Whichever bit leaves the register last stays in C. That is the whole trick behind Program 4.
+Watch out: after LSLS #8, the next bit out is the original bit 23, not bit 25. So the manual’s code gives r1 = bit 24 = 1 and r2 = bit 23 = 0. To really get bits 25 and 24, shift by 7 first:
+        LSLS r0,r0,#7        ; bit 25 -> C
+        ADCS r1,r1,r1        ; r1 = bit 25 = 1
+        LSLS r0,r0,#1        ; bit 24 -> C
+        ADCS r2,r2,r2        ; r2 = bit 24 = 1
+Rule to remember: to get bit k into C, use LSLS by (32 − k). Bit 24 → shift 8, bit 25 → shift 7.
+Another way, if asked: shift right and mask. LSRS r1,r0,#24 moves bit 24 down to bit 0; then MOVS r3,#1 and ANDS r1,r1,r3 keep only that bit.
+If they change the number: 0x01000000 has bit 24 = 1, bit 25 = 0 and bit 23 = 0. Write the top 8 bits in binary first, then read the bits off.
+Program 5: clear bits 15 and 16
+Aim: force two chosen bits to 0 and leave every other bit as it was.
+Algorithm:
+1.  Make a mask with 1s only where bits must be cleared. Start from 3 (binary 11) and shift it left by the lower bit number.
+2.  BICS does number AND (NOT mask), which clears exactly those bits.
+__main
+        LDR r1,=0xffffffff   ; number
+        LDR r2,=0x00000003   ; 0b11, two bits
+        LSLS r2,r2,#14       ; move the 11 up to make the mask
+        BICS r1,r1,r2        ; r1 = r1 AND NOT mask
+stop    B stop
+Watch out: 3 shifted left by 14 sets bits 14 and 15 (mask 0x0000C000). So the code gives r1 = 0xFFFF3FFF. The binary in the manual shows a mask of 0x00018000 and an answer of 0xFFFE7FFF, which needs LSLS r2,r2,#15. With #15 the answer is:
+1111 1111 1111 1111 1111 1111 1111 1111   0xFFFFFFFF
+0000 0000 0000 0001 1000 0000 0000 0000   mask 0x00018000
+1111 1111 1111 1110 0111 1111 1111 1111   result 0xFFFE7FFF
+A safe line for the viva: “The manual’s #14 clears bits 14–15 counting from 0. For bits 15–16, the shift should be 15.”
+If they change the bits: shift = the lower bit number. Clear bits 4 and 5 → LSLS r2,r2,#4, mask 0x30, result 0xFFFFFFCF. To set bits use ORRS; to toggle them use EORS, with the same mask.
+Programs 6, 7, 9: swap, copy, factorial
+Swap and copy are the same loop: two pointers, a byte counter of 10, and SUBS + BNE to repeat. 0x20000000 is the start of SRAM on Cortex-M, which is why these addresses are used.
+The only difference is the middle box: copy moves one byte, swap moves two.
+Before running swap or copy: in the debugger, open View → Memory, type 0x20000000, and type some bytes into both blocks. Otherwise everything is 0 and you can’t see any change.
+Watch out: the titles say 0x20000100 / 0x20000200, but the code uses 0x20000020 as the second block. Either address works; just look at the one in your code.
+Program 6: swap 10 bytes between two blocks
+Aim: exchange 10 bytes between two blocks of memory.
+Algorithm:
+1.  Point r0 at block A, r1 at block B, set count r2 = 10.
+2.  Read A[i] into r3 and B[i] into r4.
+3.  Write r3 into B[i] and r4 into A[i].
+4.  Move both pointers on by 1, take 1 off the count, repeat until it is 0.
+__main
+        LDR r0,=0x20000000   ; block A pointer
+        LDR r1,=0x20000020   ; block B pointer
+        MOVS r2,#10          ; byte count
+loop    LDRB r3,[r0]         ; r3 = A[i]
+        LDRB r4,[r1]         ; r4 = B[i]
+        STRB r3,[r1]         ; B[i] = old A[i]
+        STRB r4,[r0]         ; A[i] = old B[i]
+        ADDS r0,r0,#1        ; next byte in A
+        ADDS r1,r1,#1        ; next byte in B
+        SUBS r2,r2,#1        ; count--, sets Z when it hits 0
+        BNE loop             ; repeat until count = 0
+stop    B stop
+Swapping needs two temporary registers (r3, r4) so neither value is lost.
+Show the examiner: fill 0x20000000 with 11 22 33 … and 0x20000020 with AA BB CC … in the Memory window. After running, the two blocks have traded places.
+If they change it: 5 bytes → MOVS r2,#5. Swap 32-bit words instead → LDR/STR and step the pointers by 4 (ADDS r0,r0,#4).
+Program 7: copy 10 bytes from one block to another
+Aim: copy 10 bytes from a source block to a destination block.
+Algorithm:
+1.  Point r0 at the source, r1 at the destination, set count r2 = 10.
+2.  Read one byte from the source, write it to the destination.
+3.  Move both pointers on by 1, take 1 off the count, repeat until it is 0.
+__main
+        LDR r0,=0x20000000   ; source
+        LDR r1,=0x20000020   ; destination
+        MOVS r2,#10          ; byte count
+copy_loop
+        LDRB r3,[r0]         ; read a byte from source
+        ADDS r0,r0,#1
+        STRB r3,[r1]         ; write it to destination
+        ADDS r1,r1,#1
+        SUBS r2,r2,#1
+        BNE copy_loop
+stop    B stop
+After running, the 10 bytes at 0x20000020 match those at 0x20000000. The source is unchanged.
+Swap vs copy: copy needs one temporary register and changes only the destination. Swap needs two and changes both blocks.
+If they change it: copy 20 bytes → MOVS r2,#20. A different destination → change the second LDR address, e.g. LDR r1,=0x20000200.
+Program 9: factorial of a number (5!)
+Aim: compute n! = n × (n − 1) × … × 1 for n = 5.
+Algorithm:
+1.  r0 = n (it will hold the answer), r1 = n − 1.
+2.  Multiply r0 by r1.
+3.  Take 1 off r1. If r1 is not 1 yet, go back to step 2.
+__main
+        MOVS r0,#5           ; n, also holds the result
+        MOVS r1,r0
+        SUBS r1,r1,#1        ; r1 = n - 1
+loop    MULS r0,r1,r0        ; result = result * r1
+        SUBS r1,r1,#1        ; r1--
+        CMP r1,#1            ; stop when r1 reaches 1
+        BNE loop
+stop    B stop
+Pass
+r0 after MULS
+r1 after SUBS
+1
+5 × 4 = 20
+3
+2
+20 × 3 = 60
+2
+3
+60 × 2 = 120
+1 → exit
+Result: r0 = 120 = 0x78.
+Watch out: for n = 2 or n = 1 the loop never sees r1 = 1, so it runs wrong. The largest n that fits in 32 bits is 12 (12! = 479,001,600); 13! overflows. On Cortex-M0, MULS needs the destination to be one of the sources, which is why it is written MULS r0,r1,r0.
+If they change n:
+n
+n! (decimal)
+r0 in Keil (hex)
+3
+6
+0x6
+4
+24
+0x18
+5
+120
+0x78
+6
+720
+0x2D0
+7
+5040
+0x13B0
+A version that works for any n from 0 to 12 (answer in r1):
+__main
+        MOVS r0,#5           ; n
+        MOVS r1,#1           ; result = 1
+fact    CMP r0,#1
+        BLS done             ; n <= 1 -> finished
+        MULS r1,r0,r1        ; result = result * n
+        SUBS r0,r0,#1        ; n--
+        B fact
+done
+stop    B stop
+Copy with 25%, 50% and 75% overlap
+When the destination block starts inside the source block, the plain copy loop (Program 7) breaks. It overwrites source bytes before it has read them. The fix is to copy backwards, starting from the last byte. The three programs are the same code; only the destination address changes.
+These programs are not in your manual, so the code below is written to match Program 7’s style. Use N = 8 bytes unless your teacher used a different count (formula below).
+Which destination address for each overlap?
+Destination = source + N × (1 − overlap). The overlap is the number of bytes that are in both blocks.
+Overlap
+N = 8: destination
+Bytes shared (of 8)
+N = 16: destination
+25%
+0x20000006 (source + 6)
+2
+0x2000000C (source + 12)
+50%
+0x20000004 (source + 4)
+4
+0x20000008 (source + 8)
+75%
+0x20000002 (source + 2)
+6
+0x20000004 (source + 4)
+The program (25% overlap shown)
+Aim: copy an 8-byte block to a destination that overlaps it by 25%, without losing data.
+Algorithm:
+1.  Point r0 at the source, r1 at the destination, set count r2 = N.
+2.  Add N to both pointers so they sit just past the last byte of each block.
+3.  Step both pointers back by 1, read a byte from the source, write it to the destination.
+4.  Take 1 off the count and repeat until it reaches 0.
+        PRESERVE8
+        THUMB
+        AREA |.text|, CODE, READONLY
+        EXPORT __main
+__main
+        LDR  r0,=0x20000000   ; source start
+        LDR  r1,=0x20000006   ; destination start: 25% overlap (50% -> 4, 75% -> 2)
+        MOVS r2,#8            ; N = number of bytes
+        ADDS r0,r0,r2         ; r0 = one past the last source byte
+        ADDS r1,r1,r2         ; r1 = one past the last destination byte
+back    SUBS r0,r0,#1         ; step back one byte
+        SUBS r1,r1,#1
+        LDRB r3,[r0]          ; read from the end of the source
+        STRB r3,[r1]          ; write to the end of the destination
+        SUBS r2,r2,#1         ; count--, sets Z at 0
+        BNE  back
+stop    B stop
+        END
+For 50% change only the second line to LDR r1,=0x20000004. For 75% use LDR r1,=0x20000002.
+Worked example: why forward copy fails
+Source 0x20000000–07 = 11 22 33 44 55 66 77 88, 25% overlap, so the destination is 0x20000006–0D.
+Method
+What happens
+Destination 06–0D ends as
+Forward (Program 7 loop)
+The first write puts 11 at 06, overwriting 77 before it is read. Later reads of 06 and 07 get 11 and 22.
+11 22 33 44 55 66 11 22 (wrong)
+Backward (this program)
+88 and 77 at 07 and 06 are read first, before anything is written there.
+11 22 33 44 55 66 77 88 (correct)
+Show the examiner: open the Memory window at 0x20000000 and type in the 8 source bytes before you run. Afterwards, show the destination starting at 0x20000006 (25%), 0x20000004 (50%) or 0x20000002 (75%). The bytes before the destination still hold the original values.
+If the destination is below the source (for example, destination = source − 2), the overlap is at the front. Then the normal forward loop from Program 7 is the safe one. Rule: destination above the source → copy backwards; destination below → copy forwards.
+Viva lines: this is the same problem C solves with memmove(), whereas memcpy() assumes the blocks don’t overlap. With 0% overlap, either direction works.
+Interfacing basics
+Every C program sets the clock with the same three lines, sets up its pins, then loops forever. Every LED and the buzzer are active-low: ClrBit (pin = 0) turns them ON, SetBit (pin = 1) turns them OFF.
+The board is the Nuvoton Nu-LB-NUC140 learning board. Its chip, the NUC140, uses an ARM Cortex-M0 core (max 50 MHz, 12 MHz crystal on board). The course outcomes say Cortex-M3, but this chip is M0.
+The C template
+#include <stdio.h>
+#include "NUC1xx.h"              // register definitions for the chip
+#include "Driver\DrvSYS.h"       // clock and delay functions
+#include "Driver\DrvGPIO.h"      // GPIO pin functions
+
+int main(void)
+{
+    UNLOCKREG();                 // unlock protected system registers
+    DrvSYS_Open(48000000);       // 12 MHz crystal -> PLL -> 48 MHz CPU clock
+    LOCKREG();                   // lock them again
+
+    /* set up pins here */
+
+    while (1)
+    {
+        /* repeat forever */
+    }
+}
+• UNLOCKREG / LOCKREG: clock and reset registers are write-protected so a bug can’t change them by accident. You must unlock before changing the clock, then lock again.
+• while(1): an embedded program never ends; there is no OS to return to.
+Pins on the board
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If an examiner asks why ClrBit turns an LED on: the LED connects from VCC through a resistor to the pin. Pin = 0 lets current flow.
+Driver functions to memorise
+Function
+Does
+DrvGPIO_Open(E_GPC, 12, E_IO_OUTPUT)
+Make port C pin 12 an output
+DrvGPIO_SetBit(E_GPC, 12)
+Pin = 1 (LED/buzzer OFF)
+DrvGPIO_ClrBit(E_GPC, 12)
+Pin = 0 (LED/buzzer ON)
+DrvSYS_Delay(300000)
+Wait about 300,000 µs = 0.3 s
+OpenKeyPad()
+Set up the keypad pins (needs scankey.h)
+Scankey()
+Return the pressed key 1–9, or 0 if none
+Initial_panel()
+Start the LCD
+clr_all_panel()
+Clear the LCD
+print_lcd(line, "text")
+Print text on LCD line 0–3
+show_seven_segment(pos, digit)
+Show a digit at position 0 (right) to 3 (left)
+close_seven_segment()
+Turn all seven-segment digits off
+sprintf(buf, "Value: %d", n)
+Turn a number into text for the LCD
+Programs 10–12: LED, LED + buzzer, keypad
+All three are the template plus an Init_ function and a loop. The code below shows only what goes inside or around main. Write the includes and the UNLOCKREG / DrvSYS_Open / LOCKREG lines from the template.
+Program 10: blink the LED on GPC15
+Aim: blink one LED on pin GPC15.
+Flow: set the clock → make GPC15 an output and turn it off → loop: ON, wait, OFF, wait.
+void Init_LED()
+{
+    DrvGPIO_Open(E_GPC, 15, E_IO_OUTPUT);   // GPC15 = output
+    DrvGPIO_SetBit(E_GPC, 15);              // start OFF
+}
+
+// in main, after the clock setup:
+    Init_LED();
+    while (1)
+    {
+        DrvGPIO_ClrBit(E_GPC, 15);   // LED ON
+        DrvSYS_Delay(300000);        // 0.3 s
+        DrvGPIO_SetBit(E_GPC, 15);   // LED OFF
+        DrvSYS_Delay(300000);
+    }
+Output: the LED on GPC15 blinks, 0.3 s on and 0.3 s off.
+Watch out: the title says “using an interrupt”, but this code uses no interrupt. It is a plain blink loop (polling). If asked, say so. An interrupt version would set a button pin (GPB15, the INT0 button) as an input, enable its external interrupt with a callback function, and turn the LED on inside that callback.
+If they change it: faster blink → a smaller delay (DrvSYS_Delay(100000) = 0.1 s). Another LED → change 15 to 12, 13 or 14 in all three places.
+Program 11: LEDs GPC12–15 in turn, with a buzzer beep
+Aim: light the four LEDs GPC12–15 one after another, with a beep after each.
+Flow: set all four LEDs and the buzzer as outputs, all OFF → loop 10 times: flash LED j, beep, move to the next LED, and wrap back to GPC12 after GPC15.
+void Init_LED()
+{
+    DrvGPIO_Open(E_GPC, 12, E_IO_OUTPUT); DrvGPIO_SetBit(E_GPC, 12);
+    DrvGPIO_Open(E_GPC, 13, E_IO_OUTPUT); DrvGPIO_SetBit(E_GPC, 13);
+    DrvGPIO_Open(E_GPC, 14, E_IO_OUTPUT); DrvGPIO_SetBit(E_GPC, 14);
+    DrvGPIO_Open(E_GPC, 15, E_IO_OUTPUT); DrvGPIO_SetBit(E_GPC, 15);
+}
+void Init_Buzzer()
+{
+    DrvGPIO_Open(E_GPB, 11, E_IO_OUTPUT);
+    DrvGPIO_SetBit(E_GPB, 11);              // buzzer OFF
+}
+
+// in main:
+    int i = 0, j = 12;
+    Init_LED();
+    Init_Buzzer();
+    while (i < 10 && j < 16)
+    {
+        i++;
+        DrvGPIO_ClrBit(E_GPC, j); DrvSYS_Delay(300000);   // LED j ON
+        DrvGPIO_SetBit(E_GPC, j); DrvSYS_Delay(300000);   // LED j OFF
+        DrvGPIO_ClrBit(E_GPB, 11); DrvSYS_Delay(300000);  // beep ON
+        DrvGPIO_SetBit(E_GPB, 11); DrvSYS_Delay(300000);  // beep OFF
+        j++;
+        if (i % 4 == 0) j = 12;   // after 4 LEDs, go back to GPC12
+    }
+Output: 10 rounds. The LEDs go 12, 13, 14, 15, 12, 13, 14, 15, 12, 13, each followed by a beep, then the program stops. j picks the LED; i % 4 == 0 sends it back to 12 after every 4 rounds. Like Program 10, this uses no real interrupt.
+If they change it: to run forever, use while (1) and if (j > 15) j = 12; after j++. Without the buzzer, delete the four GPB11 lines.
+Program 12: keypad — key 3 beeps, key 2 flashes GPC12
+Aim: read the 3×3 keypad; key 3 sounds the buzzer, key 2 flashes the LED on GPC12.
+Flow: set up LED, buzzer and keypad → loop: read the key → 3? beep → 2? flash → anything else: do nothing.
+The keypad numbers are laid out as:
+
+
+
+1
+2
+3
+4
+5
+6
+7
+8
+9
+#include "scankey.h"       // add to the template includes
+
+// Init_LED() for GPC12 only, and Init_Buzzer() as in Program 11
+
+// in main:
+    int8_t number;
+    Init_LED();
+    Init_Buzzer();
+    OpenKeyPad();                       // set up the keypad pins
+    while (1)
+    {
+        number = Scankey();             // 1-9, or 0 if no key
+        if (number == 3)
+        {
+            DrvGPIO_ClrBit(E_GPB, 11); DrvSYS_Delay(300000);   // beep
+            DrvGPIO_SetBit(E_GPB, 11); DrvSYS_Delay(300000);
+        }
+        else if (number == 2)
+        {
+            DrvGPIO_ClrBit(E_GPC, 12); DrvSYS_Delay(300000);   // LED flash
+            DrvGPIO_SetBit(E_GPC, 12); DrvSYS_Delay(300000);
+        }
+    }
+How keypad scanning works: the driver drives one row low at a time and reads the columns. If a column reads low, the key where that row and column cross is pressed. Scankey turns that into a number 1–9.
+If they change it: add another else if (number == 5) { … } with what key 5 should do. To light all four LEDs, ClrBit GPC12 to GPC15 (and Init all four).
+Programs 13, 16–18: LCD, keypad to LCD, seven-segment, RGB
+The LCD programs always start the panel, clear it, then print. Seven-segment works by multiplexing: one digit lights at a time, switched fast enough that your eye sees all of them.
+Program 13: show “Welcome to MSRIT” on the LCD
+Aim: print a fixed message on the LCD.
+Flow: set the clock → start the LCD → clear it → print on line 0 → wait forever.
+#include "NUC1xx-LB_002\LCD_Driver.h"   // add to the template includes
+
+// in main, after the clock setup:
+    Initial_panel();                    // start the LCD
+    clr_all_panel();                    // clear it
+    print_lcd(0, "Welcome to MSRIT");   // line 0 = top line
+    while (1);                          // stay here
+“Welcome to MSRIT” is exactly 16 characters, which is one full LCD line. Watch out: the manual prints Initial panel() with a space. It must be Initial_panel() or it won’t compile.
+If they change it: a second line → print_lcd(1, "E&TC Dept");. Lines go 0 to 3; anything past 16 characters on a line is cut off.
+Program 16: show the pressed key on the LCD
+Aim: show the number of the pressed key on the LCD.
+Flow: start LCD and keypad → loop: read the key → if a key is pressed, turn the number into text and print it.
+#include "NUC1xx-LB_002\LCD_Driver.h"
+#include "scankey.h"
+
+// in main:
+    int number;
+    char text[17];
+    Initial_panel();
+    clr_all_panel();
+    OpenKeyPad();                                  // missing in the manual
+    while (1)
+    {
+        number = Scankey();
+        if (number != 0)                           // only when a key is pressed
+        {
+            sprintf(text, "Number is : %d", number);
+            print_lcd(0, text);
+        }
+    }
+Watch out: the manual’s version calls Scankey() without #include "scankey.h" and without OpenKeyPad(). Add both, or the keypad pins are never set up. sprintf turns the number into text because print_lcd only prints strings.
+If they want the seven-segment instead of the LCD: include Seven_Segment.h and replace the two LCD lines with close_seven_segment(); show_seven_segment(0, number);.
+Program 17: count 0 to 99 on the seven-segment display
+Aim: count 00 to 99 on the 4-digit seven-segment display, then start again.
+Flow: loop: split i into tens and units → flash the two digits alternately for about 0.5 s → i + 1 → back to 0 after 99.
+Watch out: the manual’s code does not count to 99. It shows the same digit i on all four positions and resets when i > 9, so it counts 0–9 only. Use this version, which splits the number into tens and units:
+#include "Seven_Segment.h"     // add to the template includes
+
+void seg_display(int16_t value)
+{
+    int k;
+    for (k = 0; k < 50; k++)                  // refresh so it stays lit ~0.5 s
+    {
+        close_seven_segment();
+        show_seven_segment(0, value % 10);    // units digit (rightmost)
+        DrvSYS_Delay(5000);
+        close_seven_segment();
+        show_seven_segment(1, value / 10);    // tens digit
+        DrvSYS_Delay(5000);
+    }
+}
+
+// in main:
+    uint32_t i = 0;
+    while (1)
+    {
+        seg_display(i);
+        i++;
+        if (i > 99) i = 0;
+    }
+value % 10 gives the units digit and value / 10 the tens digit (for 47: 7 and 4). close_seven_segment() before each digit stops “ghosting”, where one digit’s pattern shows on the next position.
+If they change it: count down → start at 99, if (i == 0) i = 99; else i--;. Four digits (0–9999) → show value / 1000, value / 100 % 10, value / 10 % 10 and value % 10 at positions 3, 2, 1, 0.
+Program 18: RGB LED — Blue, Green, Red in turn
+Aim: light the RGB LED blue, then green, then red, then off, repeating.
+Flow: set GPA12–14 as outputs, all OFF → loop: each step clears one pin, sets the other two, waits 1 s.
+void Init_LED()
+{
+    DrvGPIO_Open(E_GPA, 12, E_IO_OUTPUT);   // Blue
+    DrvGPIO_Open(E_GPA, 13, E_IO_OUTPUT);   // Green
+    DrvGPIO_Open(E_GPA, 14, E_IO_OUTPUT);   // Red
+    DrvGPIO_SetBit(E_GPA, 12);              // all OFF
+    DrvGPIO_SetBit(E_GPA, 13);
+    DrvGPIO_SetBit(E_GPA, 14);
+}
+
+// in main:
+    Init_LED();
+    while (1)
+    {
+        DrvGPIO_ClrBit(E_GPA,12); DrvGPIO_SetBit(E_GPA,13); DrvGPIO_SetBit(E_GPA,14);
+        DrvSYS_Delay(1000000);              // Blue
+        DrvGPIO_SetBit(E_GPA,12); DrvGPIO_ClrBit(E_GPA,13); DrvGPIO_SetBit(E_GPA,14);
+        DrvSYS_Delay(1000000);              // Green
+        DrvGPIO_SetBit(E_GPA,12); DrvGPIO_SetBit(E_GPA,13); DrvGPIO_ClrBit(E_GPA,14);
+        DrvSYS_Delay(1000000);              // Red
+        DrvGPIO_SetBit(E_GPA,12); DrvGPIO_SetBit(E_GPA,13); DrvGPIO_SetBit(E_GPA,14);
+        DrvSYS_Delay(1000000);              // all OFF
+    }
+Output: Blue → Green → Red → off, about 1 s each, repeating. In each step exactly one pin is cleared (ON) and the other two are set (OFF). Clearing two pins at once mixes colours, e.g. Red + Green = yellow.
+If they ask for mixed colours:
+Colour
+Pins cleared (ON)
+Yellow
+GPA14 Red + GPA13 Green
+Cyan
+GPA13 Green + GPA12 Blue
+Magenta
+GPA14 Red + GPA12 Blue
+White
+all three
+Likely viva questions
+Short answers you can say in one breath.
+Question
+Answer
+Which microcontroller/core?
+Nuvoton NUC140, ARM Cortex-M0, 32-bit, up to 50 MHz. We run it at 48 MHz from a 12 MHz crystal through the PLL.
+ARM vs Thumb?
+ARM instructions are 32-bit. Thumb instructions are mostly 16-bit, giving smaller code. Cortex-M runs only Thumb.
+Cortex-M0 vs M3?
+M0 (ARMv6-M) is smaller and cheaper, with fewer instructions and no hardware divide. M3 (ARMv7-M) has full Thumb-2 and hardware divide.
+What is Keil µVision?
+An IDE with editor, assembler, compiler, linker and debugger/simulator for ARM.
+What does LDR r0,=value do?
+A pseudo-instruction: the assembler stores the 32-bit constant in a literal pool and loads it with a PC-relative LDR.
+Why MOVS only up to 255?
+The 16-bit Thumb MOVS has only an 8-bit immediate field.
+What does the S suffix do?
+Updates the N, Z, C, V flags.
+ADD vs ADC?
+ADC also adds the carry flag. Used for the high word in 64-bit addition.
+What is C after a subtraction?
+C = 1 means no borrow; C = 0 means a borrow happened. SBC subtracts NOT C.
+CMP vs SUBS?
+Both subtract and set flags. CMP throws the result away.
+What is BIC?
+Bit clear: result = a AND NOT b. Clears the bits set in the mask.
+Why stop B stop?
+Keeps the CPU in a loop so it doesn’t run into random memory.
+What is EXPORT __main?
+Makes __main visible to the startup code, which jumps there after reset.
+Memory map?
+Flash (code) from 0x00000000, SRAM from 0x20000000, peripherals from 0x40000000.
+Little or big endian?
+Little endian: the lowest byte is stored at the lowest address.
+LDRB vs LDR?
+LDRB loads one byte (8 bits); LDR loads a word (32 bits).
+Largest factorial in 32 bits?
+12! = 479,001,600. 13! overflows.
+What is GPIO?
+General-purpose input/output pins, set as input or output by software.
+Why is ClrBit ON?
+The LEDs and buzzer are active-low: they connect to the pin through a resistor from VCC, so pin = 0 lets current flow.
+Why UNLOCKREG/LOCKREG?
+System clock registers are write-protected. Unlock to change the clock, then lock again for safety.
+What is a PLL?
+Phase-locked loop: multiplies the 12 MHz crystal frequency up to 48 MHz.
+Why while(1) in main?
+An embedded program must never return; there is no OS to go back to.
+What is an interrupt?
+A hardware signal that pauses the main program, runs an ISR, then returns. The NVIC manages interrupts on Cortex-M.
+Polling vs interrupt?
+Polling checks a flag again and again and wastes CPU time. An interrupt runs code only when the event happens.
+What is debouncing?
+A key bounces for a few ms when pressed. Debouncing ignores those bounces with a short delay or by reading twice.
+How does keypad scanning work?
+Drive one row low at a time, read the columns; a low column shows which key in that row is pressed.
+What is multiplexing (7-seg)?
+Light one digit at a time, switching fast; persistence of vision makes all digits look on together.
+Why sprintf before print_lcd?
+print_lcd prints only strings, so numbers must be turned into text first.
+Common anode vs common cathode 7-seg?
+Common anode: segments light on logic 0. Common cathode: segments light on logic 1.
